@@ -20,21 +20,21 @@ in the formats your firewall, SIEM and threat-intel platform already read.
 
 | | Observed by Mirage, last 24 h | In the feed | Feed window |
 |---|---:|---:|---|
-| Source IPs active in the last 24 h | 12,597 | 1,187 | 24 h |
-| Source IPs | — | 2,282 | 7 days |
-| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 81 | 7 days |
-| IPv4 addresses (`ipv4-30d.txt`) | — | 8,081 | 30 days |
-| Networks (ASNs) | 1,284 | 566 | 7 days |
-| Countries | 147 | 88 | 7 days |
+| Source IPs active in the last 24 h | 13,418 | 1,251 | 24 h |
+| Source IPs | — | 2,267 | 7 days |
+| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 78 | 7 days |
+| IPv4 addresses (`ipv4-30d.txt`) | — | 7,952 | 30 days |
+| Networks (ASNs) | 1,096 | 518 | 7 days |
+| Countries | 150 | 82 | 7 days |
 | CVEs exploited (all CISA KEV) | 10 | 9 | 7 days |
-| Payload / download URLs | 44 | 9 | 7 days |
-| Malware hashes | 0 | 0 | 30 days |
+| Payload / download URLs | 28 | 9 | 7 days |
+| Malware hashes | 1 | 0 | 30 days |
 | Tooling fingerprints (JA4, HASSH) | — | 200 | 7 days |
-| Research scanners (excluded) | — | 7,778 | 7 days |
-| Credential pairs tried | 89,834 | top 100 passwords | 7 days |
-| Events | 1.33M events | — | — |
+| Research scanners (excluded) | — | 7,451 | 7 days |
+| Credential pairs tried | 107,000 | top 100 passwords | 7 days |
+| Events | 1.18M events | — | — |
 
-<sub>Snapshot 2026-12-02 02:55 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
+<sub>Snapshot 2026-12-03 02:51 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
 <!-- stats:end -->
 
 ## Quick start
