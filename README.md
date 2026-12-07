@@ -20,21 +20,21 @@ in the formats your firewall, SIEM and threat-intel platform already read.
 
 | | Observed by Mirage, last 24 h | In the feed | Feed window |
 |---|---:|---:|---|
-| Source IPs active in the last 24 h | 11,093 | 1,744 | 24 h |
-| Source IPs | — | 3,169 | 7 days |
-| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 269 | 7 days |
-| IPv4 addresses (`ipv4-30d.txt`) | — | 7,864 | 30 days |
-| Networks (ASNs) | 1,197 | 714 | 7 days |
-| Countries | 149 | 100 | 7 days |
+| Source IPs active in the last 24 h | 11,057 | 1,673 | 24 h |
+| Source IPs | — | 3,298 | 7 days |
+| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 299 | 7 days |
+| IPv4 addresses (`ipv4-30d.txt`) | — | 7,888 | 30 days |
+| Networks (ASNs) | 1,168 | 720 | 7 days |
+| Countries | 121 | 97 | 7 days |
 | CVEs exploited (all CISA KEV) | 11 | 9 | 7 days |
-| Payload / download URLs | 21 | 9 | 7 days |
+| Payload / download URLs | 37 | 15 | 7 days |
 | Malware hashes | 0 | 0 | 30 days |
 | Tooling fingerprints (JA4, HASSH) | — | 200 | 7 days |
-| Research scanners (excluded) | — | 7,677 | 7 days |
-| Credential pairs tried | 75,148 | top 100 passwords | 7 days |
-| Events | 1.97M events | — | — |
+| Research scanners (excluded) | — | 7,793 | 7 days |
+| Credential pairs tried | 98,132 | top 100 passwords | 7 days |
+| Events | 1.87M events | — | — |
 
-<sub>Snapshot 2026-12-06 02:51 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
+<sub>Snapshot 2026-12-07 02:48 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
 <!-- stats:end -->
 
 ## Quick start
