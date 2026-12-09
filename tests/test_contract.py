@@ -68,6 +68,14 @@ def test_plain_lists(out, consumer, path):
             assert line.startswith(("http://", "https://")), f"{consumer} reads one URL per line in {path}: {line!r}"
 
 
+@pytest.mark.parametrize("path", ["latest/ipv4-7d-cidr32.txt", "latest/ipv4-top10k-cidr32.txt"])
+def test_pfblockerng_lists(out, path):
+    for line in (out / path).read_text().splitlines():
+        assert ipaddress.ip_network(line).prefixlen == 32 and line.endswith("/32"), (
+            f"pfBlockerNG widens a bare a.b.c.0 to a /24, so {path} keeps the /32: {line!r}"
+        )
+
+
 def test_zeek_intel(out):
     header = (out / "latest/zeek/mirage.intel").read_text().splitlines()[0]
     assert header.split("\t")[:3] == ["#fields", "indicator", "indicator_type"], (

@@ -359,6 +359,17 @@
       ]
     },
     {
+      "path": "latest/ip-pages.txt",
+      "format": "txt",
+      "window": "7d",
+      "count": 3,
+      "bytes": 51,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "consumers": [
+        "feeds.offseq.com"
+      ]
+    },
+    {
       "path": "latest/lookup/",
       "format": "json",
       "window": null,

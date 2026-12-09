@@ -3,6 +3,22 @@
 Format changes to the published feed. `feed.json` carries the current `schema_version`. Paths and columns that
 exist stay stable within a major version; additions bump the minor version.
 
+## 2.3
+
+Added on 2026-12-09:
+
+- `latest/ip-pages.txt`: the addresses whose lookup pages on feeds.offseq.com search engines may index, sorted like
+  the IP lists (IPv6 as `/64`). It holds the 7-day attackers except shared addresses (carrier NAT, residential VPN
+  brute force); the site builds its sitemap from it.
+- Lookup shard entries carry `"index": true` for exactly those addresses.
+- `latest/ipv4-top10k-cidr32.txt`: `ipv4-top10k.txt` with a `/32` suffix. pfBlockerNG reads a bare address ending in
+  `.0` as a `/24`, so the README now points pfBlockerNG, pfSense and OPNsense at the `-cidr32` files.
+
+Changed on 2026-12-09:
+
+- LibVLC user agents are dropped like other media libraries, and Jetpack (WordPress.com) callbacks are kept out of the
+  alerting user-agent dataset.
+
 ## 2.2
 
 Documented on 2026-11-17:

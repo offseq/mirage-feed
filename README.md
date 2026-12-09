@@ -51,18 +51,18 @@ Point your tool at a stable URL. Files are rebuilt every day; the paths never ch
 | STIX 2.1 bundle | `https://feeds.offseq.com/mirage-feed/latest/stix/mirage.json` |
 | MISP feed (add as a MISP Feed) | `https://feeds.offseq.com/mirage-feed/misp/` |
 
-Plain lists hold one value per line with no comments, so they load as-is into
-pfBlockerNG, OPNsense aliases, FortiGate threat feeds and Palo Alto EDLs. A list
-with nothing over the listing threshold in its window is published as an empty
-(0-byte) file rather than dropped, so its URL never 404s and every consumer reads
-it as "no entries".
+Plain lists hold one value per line, LF line endings, no comments or headers, so they load as-is into
+pfSense and OPNsense aliases, FortiGate threat feeds and Palo Alto EDLs. pfBlockerNG reads a bare
+address ending in `.0` as a whole `/24`, so give it the `-cidr32` files. A list with nothing over the
+listing threshold in its window is published as an empty (0-byte) file rather than dropped, so its URL
+never 404s. Firewall aliases read it as no entries; pfSense logs an error for it, and `cscli` refuses it.
 
 ### Which list do I want?
 
 | You want to | Use |
 |---|---|
 | Block attackers on a firewall | `ipv4-7d.txt`, plus `ipv6-7d.txt` if you route IPv6 |
-| Block on a device with a small table | `ipv4-top1k.txt` or `ipv4-top10k.txt`: the 1,000 or 10,000 highest-confidence addresses (file sorted by address), without [shared addresses and recon alone](#how-an-ip-gets-listed) |
+| Block on a device with a small table | `ipv4-top1k.txt` or `ipv4-top10k.txt`: up to 1,000 or 10,000 highest-confidence addresses (file sorted by address), without [shared addresses and recon alone](#how-an-ip-gets-listed) |
 | Block only what is active right now | `ipv4-1d.txt` |
 | Alert or enrich with a longer memory | `ipv4-30d.txt` (better for detection than for blocking) |
 | Review what changed since yesterday | `ipv4-added-1d.txt` and `ipv4-removed-1d.txt` |
@@ -103,8 +103,16 @@ before it ships.
 <details>
 <summary><b>pfSense / OPNsense</b></summary>
 
-Firewall → Aliases → Add. Type **URL Table (IPs)**, URL `https://feeds.offseq.com/mirage-feed/latest/ipv4-7d.txt`,
-refresh **1 day**. Use the alias as the source in a block rule on WAN.
+Use the `-cidr32` files: the explicit `/32` keeps an address ending in `.0` from being read as a `/24`
+(pfBlockerNG does this to bare addresses).
+
+- **pfBlockerNG**: Firewall → pfBlockerNG → IP → IPv4 → Add. Source `https://feeds.offseq.com/mirage-feed/latest/ipv4-7d-cidr32.txt`
+  (or `ipv4-top10k-cidr32.txt` for a smaller table), format **Auto**, header `MirageFeed`, action
+  **Deny Inbound**, update frequency **Once a day**. For IPv6 add `https://feeds.offseq.com/mirage-feed/latest/ipv6-7d.txt` under IPv6.
+- **pfSense**: Firewall → Aliases → URLs → Add. Type **URL Table (IPs)**, URL `https://feeds.offseq.com/mirage-feed/latest/ipv4-7d-cidr32.txt`,
+  update frequency **1** day. Use the alias as the source of a block rule on WAN.
+- **OPNsense**: Firewall → Aliases → Add. Type **URL Table (IPs)**, content `https://feeds.offseq.com/mirage-feed/latest/ipv4-7d-cidr32.txt`,
+  refresh frequency **1** day. Use the alias as the source of a block rule on WAN.
 </details>
 
 <details>
@@ -133,10 +141,13 @@ budget should use `ipv4-top1k.txt` or `ipv4-top10k.txt`.
 <summary><b>MikroTik RouterOS</b></summary>
 
 ```
-/tool fetch url="https://feeds.offseq.com/mirage-feed/latest/mikrotik/mirage-7d.rsc" dst-path=mirage.rsc
-/import file-name=mirage.rsc
+/system script add name=mirage-feed source="/tool fetch url=\"https://feeds.offseq.com/mirage-feed/latest/mikrotik/mirage-7d.rsc\" dst-path=mirage.rsc; /import file-name=mirage.rsc"
+/system scheduler add name=mirage-feed interval=1d start-time=04:30:00 on-event=mirage-feed
+/ip firewall raw add chain=prerouting src-address-list=mirage-feed action=drop comment=mirage-feed
+/ipv6 firewall raw add chain=prerouting src-address-list=mirage-feed action=drop comment=mirage-feed
+/system script run mirage-feed
 ```
-Entries carry `timeout=7d`, so they expire on their own.
+Entries carry `timeout=7d`: each import renews the listed ones, and the rest expire on their own.
 </details>
 
 <details>
@@ -145,9 +156,10 @@ Entries carry `timeout=7d`, so they expire on their own.
 ```sh
 curl -fsSL --create-dirs -o /etc/nftables.d/mirage.nft https://feeds.offseq.com/mirage-feed/latest/nft/mirage.nft
 nft -f /etc/nftables.d/mirage.nft
+echo '30 4 * * * root curl -fsSL -o /etc/nftables.d/mirage.nft https://feeds.offseq.com/mirage-feed/latest/nft/mirage.nft && /usr/sbin/nft -f /etc/nftables.d/mirage.nft' > /etc/cron.d/mirage-feed
 ```
-The file defines table `inet mirage_feed` with drop rules on the `input` hook and, for routers, the
-`forward` hook. It flushes its own sets and chains first, so re-running it is safe.
+The file defines its own table `inet mirage_feed`, so your ruleset is untouched, with drop rules on the
+`input` hook and, for routers, the `forward` hook. It flushes its own sets and chains first, so re-running it is safe.
 
 ```sh
 curl -fsSL https://feeds.offseq.com/mirage-feed/latest/ipset/mirage.ipset | ipset restore
@@ -165,13 +177,36 @@ ip6tables -C INPUT -m set --match-set mirage6 src -j DROP 2>/dev/null \
 curl -fsSL https://feeds.offseq.com/mirage-feed/latest/ipv4-7d.txt -o mirage.txt
 cscli decisions import -i mirage.txt --format values --duration 48h --scope ip --reason mirage-feed
 ```
+
+Run it daily from cron. `latest/crowdsec/mirage-7d.csv` holds IPv4 and IPv6 `/64` with 7-day decisions, ready for
+`cscli decisions import -i mirage-7d.csv`. `cscli` exits with an error on an empty file.
 </details>
 
 <details>
 <summary><b>Suricata and Zeek</b></summary>
 
-Suricata IP reputation: `latest/suricata/categories.txt` and `latest/suricata/mirage-iprep.list`. Every listed
-address has a score from 1 to 127 (confidence × 1.27), so `>,0` matches any of them:
+With suricata-update, use `latest/suricata/mirage.tar.gz`. It carries the IPv4 list as a dataset with the
+user-agent and path rules below, so `suricata.yaml` needs no changes (Suricata 7 or later):
+
+```
+suricata-update add-source offseq/mirage https://feeds.offseq.com/mirage-feed/latest/suricata/mirage.tar.gz
+suricata-update
+```
+
+Suricata IP reputation, which also covers IPv6: copy `latest/suricata/` to `/etc/suricata/mirage/` and add to
+`suricata.yaml`:
+
+```yaml
+reputation-categories-file: /etc/suricata/mirage/categories.txt
+default-reputation-path: /etc/suricata/mirage
+reputation-files:
+  - mirage-iprep.list
+rule-files:
+  - suricata.rules
+  - /etc/suricata/mirage/mirage.rules
+```
+
+Every listed address has a score from 1 to 127 (confidence × 1.27), so `>,0` matches any of them:
 
 ```
 alert ip any any -> $HOME_NET any (msg:"Mirage feed: known attacker"; iprep:src,MirageAttacker,>,0; threshold:type limit,track by_src,count 1,seconds 3600; classtype:misc-attack; sid:1900001; rev:2;)
@@ -185,17 +220,10 @@ alert ip any any -> $HOME_NET any (msg:"Mirage feed: high-confidence attacker"; 
 
 `latest/suricata/mirage.rules` holds the first rule plus alert-only, rate-limited hunting rules for attacker
 user agents and request paths and, while `datasets/sha256.lst` is not empty, a payload SHA-256 rule.
-Copy the whole `suricata/` directory so the `datasets/` paths resolve.
+Do not load it next to the suricata-update bundle: both alert on the same traffic.
 
-With suricata-update, use `latest/suricata/mirage.tar.gz` instead. It carries the same lists and rules, with a
-dataset in place of IP reputation, so `suricata.yaml` needs no changes (Suricata 7 or later):
-
-```
-suricata-update add-source offseq/mirage https://feeds.offseq.com/mirage-feed/latest/suricata/mirage.tar.gz
-suricata-update
-```
-
-Zeek Intel framework:
+Zeek: `zkg install zeek-offseq-mirage`. By hand, fetch `https://feeds.offseq.com/mirage-feed/latest/zeek/mirage.intel` daily to
+`/opt/mirage/mirage.intel` and load it:
 
 ```zeek
 redef Intel::read_files += { "/opt/mirage/mirage.intel" };
@@ -205,7 +233,8 @@ redef Intel::read_files += { "/opt/mirage/mirage.intel" };
 <details>
 <summary><b>MISP, OpenCTI, Sentinel, Splunk</b></summary>
 
-- **MISP**: Sync Actions → Feeds → Add. Source format **MISP Feed**, URL `https://feeds.offseq.com/mirage-feed/misp/`. The feed keeps the last
+- **MISP**: Sync Actions → Feeds → Add Feed. Tick **Enabled**, source format **MISP Feed**, input source
+  **Network**, URL `https://feeds.offseq.com/mirage-feed/misp/`, then **Fetch and store all feed data**. The feed keeps the last
   8 daily events; every build re-applies the current allowlist and filters to the earlier ones and sends what no
   longer passes as deleted attributes.
 - **OpenCTI**: Data → Ingestion → CSV feeds, URL `https://feeds.offseq.com/mirage-feed/latest/attackers-ipv4-7d.csv`, with the mapper in
@@ -229,8 +258,8 @@ redef Intel::read_files += { "/opt/mirage/mirage.intel" };
 | File | Contents |
 |---|---|
 | `ipv4-{1d,7d,30d}.txt` | Attacker IPv4 addresses by activity window |
-| `ipv4-top{1k,10k}.txt` | The 1,000 or 10,000 highest-confidence addresses (file sorted by address), sized for capped firewall tables. Equal confidence is ranked by sensors, networks, hits and last sighting. Shared addresses and recon alone are left out |
-| `ipv4-7d-cidr32.txt` · `ipv6-7d.txt` | IPv4 with `/32` suffix (AWS WAF IP sets) and IPv6 `/64` networks. Few attackers reach the fleet over IPv6, so `ipv6-7d.txt` is often empty |
+| `ipv4-top{1k,10k}.txt` | Up to 1,000 or 10,000 highest-confidence addresses (file sorted by address), sized for capped firewall tables. Equal confidence is ranked by sensors, networks, hits and last sighting. Shared addresses and recon alone are left out |
+| `ipv4-7d-cidr32.txt` · `ipv4-top10k-cidr32.txt` · `ipv6-7d.txt` | `ipv4-7d.txt` and `ipv4-top10k.txt` with a `/32` suffix (pfBlockerNG, AWS WAF IP sets) and IPv6 `/64` networks. Few attackers reach the fleet over IPv6, so `ipv6-7d.txt` is often empty |
 | `ipv4-added-1d.txt` · `ipv4-removed-1d.txt` | Addresses that entered `ipv4-7d.txt` since the previous day's build, and every address that left it: aged out, removed on request, newly allowlisted or now a VPN/Tor exit. Unblock what is in the removed list |
 | `anonymizers-7d.txt` | VPN and Tor exits that attacked the fleet (IPv4 and IPv6 `/64`). Kept out of every block list and rule file |
 | `known-scanners-ipv4.txt` · `known-scanners-ipv6.txt` | Research scanners we saw and **excluded** (Shodan, Censys, Shadowserver …). Allowlist these if you like. Addresses in the [allowlist](generator/allowlist.txt), such as verified crawlers, are in neither list |
@@ -244,7 +273,8 @@ redef Intel::read_files += { "/opt/mirage/mirage.intel" };
 | `stix/` · `misp/` · `zeek/` · `suricata/` · `mikrotik/` · `nft/` · `crowdsec/` · `defender/` | The same data, pre-rendered |
 | `history.json` | Daily totals for the last 90 days, no addresses |
 | `og.png` · `og-github.png` | Social preview images of the day's numbers |
-| `lookup/v4/<first octet>.json` · `lookup/v6/<first hextet>.json` | Every listed address grouped for the [address lookup](https://feeds.offseq.com/ip), with its lists and record. Listed in `SHA256SUMS`, and as one `latest/lookup/` entry in `feed.json` |
+| `lookup/v4/<first octet>.json` · `lookup/v6/<first hextet>.json` | Every listed address grouped for the [address lookup](https://feeds.offseq.com/ip), with its lists, record, and `"index": true` when its page may be indexed by search engines. Listed in `SHA256SUMS`, and as one `latest/lookup/` entry in `feed.json` |
+| `ip-pages.txt` | The addresses whose lookup pages search engines may index, for the site's sitemap: 7-day attackers except shared addresses (carrier NAT, residential VPN brute force). VPN/Tor exits, research scanners and 30-day-only addresses never are |
 | `feed.json` · `SHA256SUMS` · `SHA256SUMS.minisig` | Index with `schema_version`, the `build` id, checksums of every file (including `feed.json`) and signature |
 
 Every record follows [`schema/record.schema.json`](schema/record.schema.json), also served at `https://feeds.offseq.com/mirage-feed/schema/record.schema.json`.
@@ -303,6 +333,7 @@ Before every publish, CI refuses the build when any of these checks fail:
 - The snapshot is older than the published build (a rollback needs an explicit override; re-running the same snapshot republishes identical files).
 - A Defender row or STIX indicator would already be expired on import.
 - The lookup files under `lookup/` do not hold exactly the addresses of the IP lists, each with its lists.
+- `ip-pages.txt` is not exactly the addresses flagged indexable in `lookup/`, or lists one that is not in a 7-day list, is a VPN/Tor exit or a scanner, or is a shared address (carrier NAT, residential VPN brute force).
 - Any file matches the private leak rules (sensor addresses, decoy hostnames, internal markers).
 - A record fails the schema, or the STIX bundle has duplicate ids, missing properties or no TLP:CLEAR marking.
 

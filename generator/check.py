@@ -13,7 +13,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 from . import lookup, nsm
-from .common import parse_ts
+from .common import ip_key, parse_ts, shared_address
 from .netlist import CANARY, DEFAULT_ALLOWLIST, Allowlist
 
 RECORD_SCHEMA = Path(__file__).resolve().parent.parent / "schema" / "record.schema.json"
@@ -25,11 +25,14 @@ IP_LISTS = {
     "latest/ipv4-top1k.txt": (4, "bare"),
     "latest/ipv4-top10k.txt": (4, "bare"),
     "latest/ipv4-7d-cidr32.txt": (4, "cidr"),
+    "latest/ipv4-top10k-cidr32.txt": (4, "cidr"),
     "latest/ipv6-7d.txt": (6, "cidr"),
     "latest/ipv4-added-1d.txt": (4, "bare"),
     "latest/ipv4-removed-1d.txt": (4, "bare"),
 }
+CIDR32_LISTS = ("latest/ipv4-7d-cidr32.txt", "latest/ipv4-top10k-cidr32.txt")
 ANONYMIZERS = "latest/anonymizers-7d.txt"
+INDEXABLE_LISTS = frozenset({"ipv4-7d.txt", "ipv6-7d.txt"})
 ADDED, REMOVED = "latest/ipv4-added-1d.txt", "latest/ipv4-removed-1d.txt"
 SCANNER_LISTS = {"latest/known-scanners-ipv4.txt": 4, "latest/known-scanners-ipv6.txt": 6}
 IP_CSVS = ("latest/attackers-7d.csv", "latest/attackers-ipv4-7d.csv", "latest/defender/defender-top500.csv")
@@ -60,6 +63,7 @@ REQUIRED = (
     "latest/nft/mirage.nft",
     "latest/ipset/mirage.ipset",
     "latest/crowdsec/mirage-7d.csv",
+    lookup.PAGES,
     "schema/record.schema.json",
     "feed.json",
     "stats.json",
@@ -186,7 +190,8 @@ def check_ips(out: Path, allowlist: Allowlist, canary: Allowlist) -> list[str]:
 def _blocklists(out: Path) -> dict[str, set[str]]:
     """Entries, by path, of every file a firewall, IDS or EDR blocks or alerts on."""
     found = {rel: set(_lines(out, rel)) for rel in IP_LISTS if rel != REMOVED}
-    found["latest/ipv4-7d-cidr32.txt"] = {v.removesuffix("/32") for v in found["latest/ipv4-7d-cidr32.txt"]}
+    for rel in CIDR32_LISTS:
+        found[rel] = {v.removesuffix("/32") for v in found[rel]}
     found["latest/defender/defender-top500.csv"] = set(_csv_column(out, IP_CSVS[2], "IndicatorValue"))
     found["latest/crowdsec/mirage-7d.csv"] = set(_csv_column(out, "latest/crowdsec/mirage-7d.csv", "value"))
     found["latest/suricata/mirage-iprep.list"] = {
@@ -472,11 +477,13 @@ def check_lookup(out: Path) -> list[str]:
     for name in lookup.LISTS:
         for value in _lines(out, f"latest/{name}"):
             want.setdefault(value, []).append(name)
-    errors, have = [], {}
+    errors, have, flagged = [], {}, {}
     for path in sorted((out / lookup.DIR).rglob("*.json")):
         rel = str(path.relative_to(out))
         for value, entry in json.loads(path.read_text(encoding="utf-8")).items():
             have[value] = entry.get("lists")
+            if entry.get("index") is True:
+                flagged[value] = entry.get("record")
             if lookup.shard(value) != rel:
                 errors.append(f"{rel}: {value} belongs in {lookup.shard(value)}")
     errors += [f"{lookup.DIR}: {v} missing" for v in sorted(want.keys() - have.keys())]
@@ -486,6 +493,18 @@ def check_lookup(out: Path) -> list[str]:
         for v in sorted(want.keys() & have.keys())
         if have[v] != want[v]
     ]
+    return errors + _check_pages(want, flagged, _lines(out, lookup.PAGES))
+
+
+def _check_pages(lists: dict[str, list[str]], flagged: dict[str, dict | None], pages: list[str]) -> list[str]:
+    """Indexable pages: the flagged shard entries, each a 7-day attacker on an address no one else shares."""
+    errors = [] if pages == sorted(set(pages), key=ip_key) else [f"{lookup.PAGES}: not sorted or not unique"]
+    errors += [f"{lookup.PAGES}: {v} is not flagged in {lookup.DIR}" for v in sorted(set(pages) - flagged.keys())]
+    errors += [f"{lookup.DIR}: {v} is flagged but not in {lookup.PAGES}" for v in sorted(flagged.keys() - set(pages))]
+    for v in pages:
+        names, rec = set(lists.get(v, ())), flagged.get(v)
+        if "anonymizers-7d.txt" in names or names.isdisjoint(INDEXABLE_LISTS) or not rec or shared_address(rec):
+            errors.append(f"{lookup.PAGES}: {v} is not an attacker on an unshared address in a 7-day list")
     return errors
 
 

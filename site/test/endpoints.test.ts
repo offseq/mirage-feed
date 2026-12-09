@@ -34,12 +34,21 @@ const record = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-const SHARDS: Record<string, Record<string, { lists: string[]; record?: Record<string, unknown> }>> = {
+type Entry = { lists: string[]; record?: Record<string, unknown>; index?: boolean };
+
+const SHARDS: Record<string, Record<string, Entry>> = {
   "v4/9": { "9.9.9.9": { lists: ["ipv4-1d.txt", "ipv4-7d.txt", "ipv4-30d.txt", "ipv4-top1k.txt", "ipv4-top10k.txt"], record: record() } },
   "v4/8": { "8.8.4.4": { lists: ["ipv4-30d.txt"] } },
   "v4/45": { "45.9.0.1": { lists: ["anonymizers-7d.txt"], record: record() } },
   "v4/71": { "71.6.135.131": { lists: ["known-scanners-ipv4.txt"] } },
-  "v6/2a01": { "2a01:4f8:1:2::/64": { lists: ["ipv6-7d.txt"], record: record() } },
+  "v6/2a01": { "2a01:4f8:1:2::/64": { lists: ["ipv6-7d.txt"], record: record(), index: true } },
+  "v4/5": {
+    "5.6.7.8": { lists: ["ipv4-7d.txt", "ipv4-30d.txt"], record: record({ tags: ["ssh-bruteforce", "mirai-like"] }), index: true },
+    "5.6.7.9": { lists: ["known-scanners-ipv4.txt"], index: true },
+    // Flags the generator never sets: the site still refuses them.
+    "5.6.7.10": { lists: ["anonymizers-7d.txt"], record: record(), index: true },
+    "5.6.7.11": { lists: ["ipv4-30d.txt"], index: true },
+  },
 };
 
 function lookupData(r2: ReturnType<typeof setup>["r2"]) {
@@ -162,17 +171,66 @@ describe("methods and redirects", () => {
 });
 
 describe("metadata endpoints", () => {
-  it("serves robots and sitemap with an hour of caching and lastmod", async () => {
+  it("serves robots and a sitemap index over the pages and the indexable addresses", async () => {
     const { env, r2 } = setup();
     published(r2);
+    r2.put("latest/ip-pages.txt", "5.6.7.8\n9.9.9.9\n2a01:4f8:1:2::/64\n");
     const robots = await call(env, "/robots.txt");
     expect(robots.headers.get("cache-control")).toBe("public, max-age=3600");
-    const map = await (await call(env, "/sitemap.xml")).text();
+    expect(await robots.text()).toContain("Sitemap: https://feeds.offseq.com/sitemap.xml");
+    const index = await call(env, "/sitemap.xml");
+    expect(index.headers.get("content-type")).toBe("application/xml; charset=utf-8");
+    expect(index.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(await index.text()).toBe(`<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<sitemap><loc>https://feeds.offseq.com/sitemap-pages.xml</loc><lastmod>2026-10-24T03:05:00Z</lastmod></sitemap>
+<sitemap><loc>https://feeds.offseq.com/sitemap-ips-1.xml</loc><lastmod>2026-10-23</lastmod></sitemap>
+</sitemapindex>
+`);
+    const map = await (await call(env, "/sitemap-pages.xml")).text();
     expect(map).toContain("<url><loc>https://feeds.offseq.com/</loc><lastmod>2026-10-24T03:05:00Z</lastmod></url>");
     expect(map).toContain("<url><loc>https://feeds.offseq.com/removal</loc></url>");
     expect(map).toMatch(/<loc>https:\/\/feeds\.offseq\.com\/privacy<\/loc><lastmod>\d{4}-\d\d-\d\d<\/lastmod>/);
     expect(map).not.toContain("/ip");
     expect(map).not.toContain("/removal/sent");
+    const ips = await call(env, "/sitemap-ips-1.xml");
+    expect(ips.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(await ips.text()).toBe(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://feeds.offseq.com/ip/5.6.7.8</loc><lastmod>2026-10-23</lastmod></url>
+<url><loc>https://feeds.offseq.com/ip/9.9.9.9</loc><lastmod>2026-10-23</lastmod></url>
+<url><loc>https://feeds.offseq.com/ip/2a01:4f8:1:2::</loc><lastmod>2026-10-23</lastmod></url>
+</urlset>
+`);
+    for (const path of ["/sitemap-ips-2.xml", "/sitemap-ips-0.xml", "/sitemap-ips-01.xml", "/sitemap-ips-x.xml"]) expect((await call(env, path)).status, path).toBe(404);
+  });
+
+  it("splits the address sitemap at 50,000 URLs and lists no shard for a build without the page list", async () => {
+    const { env, r2 } = setup();
+    const feed = JSON.parse(fixture("feed.json"));
+    feed.files.find((f: { path: string }) => f.path === "latest/ip-pages.txt").count = 50_001;
+    r2.put("feed.json", JSON.stringify(feed));
+    r2.put("latest/ip-pages.txt", Array.from({ length: 50_001 }, (_, i) => `10.${i >> 16}.${(i >> 8) & 255}.${i & 255}`).join("\n") + "\n");
+    expect(await (await call(env, "/sitemap.xml")).text()).toContain("/sitemap-ips-2.xml");
+    expect((await (await call(env, "/sitemap-ips-1.xml")).text()).match(/<url>/g)).toHaveLength(50_000);
+    expect(await (await call(env, "/sitemap-ips-2.xml")).text()).toContain("<loc>https://feeds.offseq.com/ip/10.0.195.80</loc>");
+    const old = setup();
+    feed.files = feed.files.filter((f: { path: string }) => f.path !== "latest/ip-pages.txt");
+    old.r2.put("feed.json", JSON.stringify(feed));
+    expect(await (await call(old.env, "/sitemap.xml")).text()).not.toContain("sitemap-ips");
+    expect((await call(old.env, "/sitemap-ips-1.xml")).status).toBe(404);
+  });
+
+  it("answers 503, never an empty sitemap, while the build or page list is unreadable", async () => {
+    const down = setup();
+    down.r2.failing = true;
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("upstream down", { status: 500 })));
+    expect((await call(down.env, "/sitemap-ips-1.xml")).status).toBe(503);
+    const { env, r2 } = setup();
+    published(r2);
+    const res = await call(env, "/sitemap-ips-1.xml");
+    expect(res.status).toBe(503);
+    expect(res.headers.get("cache-control")).toBe("no-store");
   });
 
   it("publishes the minisign key in minisign .pub format", async () => {
@@ -314,6 +372,71 @@ describe("/ip lookup", () => {
     expect(html).toContain("88 / 100");
     expect(html).toContain('href="/removal?ip=9.9.9.9"');
     expect(html).toContain("utm_content=ip-lookup");
+  });
+
+  it("makes a flagged 7-day attacker indexable with its own title, description, summary and canonical URL", async () => {
+    const { env, r2 } = setup();
+    lookupData(r2);
+    const res = await call(env, "/ip/5.6.7.8");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-robots-tag")).toBeNull();
+    const html = await res.text();
+    expect(html).not.toContain('name="robots"');
+    expect(html).toContain('<link rel="canonical" href="https://feeds.offseq.com/ip/5.6.7.8">');
+    expect(html).toContain("<title>5.6.7.8 – seen attacking 5 honeypots in 3 networks | Mirage Feed</title>");
+    const summary = "5.6.7.8 (AS64500 Example Hosting, NL) was seen attacking 5 Mirage honeypots in 3 networks: SSH brute force, Mirai-like botnet, CVE-2024-3400. Last seen 2026-10-23.";
+    expect(html).toContain(`<meta name="description" content="${summary} Listed in the Mirage Feed 7-day blocklist.">`);
+    expect(html).toContain(`<p>${summary}</p>`);
+    expect(html).toContain('<h1 id="h-ip">Address <code class="addr">5.6.7.8</code></h1>');
+    expect(html).toContain('<a rel="noreferrer" href="/#methodology">listing rules</a>');
+    expect(html).toContain('href="/removal?ip=5.6.7.8"');
+    expect(html).not.toContain("application/ld+json");
+    // Indexing changes nothing else: no referrer, no CSP reports or analytics, no edge rewriting.
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    const csp = res.headers.get("content-security-policy")!;
+    expect(csp).not.toContain("report-uri");
+    expect(csp).not.toContain("cloudflareinsights");
+    expect(csp).not.toContain("in.ainalytic.net");
+    expect(res.headers.get("cache-control")).toBe("private, max-age=300, no-transform");
+    expect(html.match(/<a /g)!.length).toBe(html.match(/<a rel="noreferrer" /g)!.length);
+  });
+
+  it("canonicalises an indexable IPv6 /64 however its path is written", async () => {
+    const { env, r2 } = setup();
+    lookupData(r2);
+    for (const path of ["/ip/2a01:4f8:1:2::", "/ip/2a01%3A4f8%3A1%3A2%3A%3A"]) {
+      const html = await (await call(env, path)).text();
+      expect(html, path).toContain('<link rel="canonical" href="https://feeds.offseq.com/ip/2a01:4f8:1:2::">');
+      expect(html, path).toContain('<meta property="og:url" content="https://feeds.offseq.com/ip/2a01:4f8:1:2::">');
+      expect(html, path).toContain("<title>2a01:4f8:1:2::/64 – seen attacking 5 honeypots in 3 networks | Mirage Feed</title>");
+    }
+  });
+
+  it.each([
+    ["an unflagged listed address, as in builds before page flags", "/ip/9.9.9.9"],
+    ["a flagged anonymizer", "/ip/5.6.7.10"],
+    ["a flagged 30-day-only address", "/ip/5.6.7.11"],
+    ["an unflagged scanner", "/ip/71.6.135.131"],
+    ["a flagged scanner", "/ip/5.6.7.9"],
+    ["an unlisted address", "/ip/1.1.1.1"],
+  ])("keeps %s noindex", async (_, path) => {
+    const { env, r2 } = setup();
+    lookupData(r2);
+    const res = await call(env, path);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-robots-tag")).toBe("noindex");
+    const html = await res.text();
+    expect(html).toContain('<meta name="robots" content="noindex,nofollow">');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).toContain('<meta name="description" content="Check whether an IP address is in the Mirage Feed');
+  });
+
+  it("keeps every page noindex in shadow mode", async () => {
+    const { env, r2 } = setup({ SHADOW: "1", SHADOW_AUTH: "u:p" });
+    lookupData(r2);
+    const res = await call(env, "/ip/5.6.7.8", { headers: { authorization: `Basic ${btoa("u:p")}` } });
+    expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(await res.text()).toContain('<meta name="robots" content="noindex,nofollow">');
   });
 
   it("explains scanners, anonymizers and unlisted addresses", async () => {
@@ -554,6 +677,8 @@ describe("home content and accessibility", () => {
     expect(html).not.toContain("no tracking scripts");
     expect(html).toContain("self-hosted Plausible at in.ainalytic.net");
     expect(html).toContain("Lookup pages send nothing to either analytics tool");
+    expect(html).toContain("Search engines may index the lookup page of an address currently in a 7-day blocklist");
+    expect(html).toContain("the next daily build drops its page from the sitemap and marks it noindex");
     expect(html).toContain("SEQ SIA, registration no. 40203410806");
   });
 });

@@ -46,7 +46,7 @@ export function renderRemovalSent(): string {
 </section>`;
 }
 
-export const PRIVACY_UPDATED = "2026-10-25";
+export const PRIVACY_UPDATED = "2026-12-09";
 
 export function renderPrivacy(): string {
   return `<section aria-labelledby="h-privacy"><h1 id="h-privacy">Privacy notice</h1>
@@ -87,6 +87,7 @@ export function renderPrivacy(): string {
 <p>No cookies and no third-party fonts. The removal form alone loads Cloudflare Turnstile to block automated submissions. When a feed file is downloaded we count the download in aggregate: file path, network (ASN), country and client type such as curl or a firewall product. The IP address and full user agent are not stored. Cloudflare processes requests as our hosting provider.</p>
 <p>We measure use of the pages with two cookieless tools. Cloudflare Web Analytics, added by Cloudflare to our pages, reports aggregate page views and load times. Our self-hosted Plausible at in.ainalytic.net receives the page address without its query string (only <code>utm_</code> campaign tags are kept), the origin of the referring site, and these events: a page view, <code>OffSeq CTA Click</code> with the link destination and its placement, <code>Feed URL Copied</code> with the file path, and <code>Removal Submitted</code> with no details. Plausible stores no personal data and no IP address. Nothing is sent when your browser signals Global Privacy Control or Do Not Track.</p>
 <p>The address lookup at <code>/ip</code> answers from the published lists only. Lookup pages send nothing to either analytics tool, and what you type into the lookup or the removal form is never sent to them. The addresses you look up are not logged; we keep only aggregate counts of lookups and whether the result was listed. Lookups are rate-limited per client address (per /64 for IPv6), which is held in memory for at most a minute and not stored.</p>
+<p>Search engines may index the lookup page of an address currently in a 7-day blocklist, and our sitemap lists those pages. Pages of addresses shared by many people (VPN and Tor exits, carrier NAT, residential proxies brute-forcing VPN logins), of research scanners and of addresses in the 30-day list only are never indexed. When an address leaves the lists, by ageing out or on request, the next daily build drops its page from the sitemap and marks it noindex.</p>
 <p><code>/status.json</code> and the badges under <code>/badge/</code> publish build freshness and list sizes only, no personal data.</p>
 </section>
 

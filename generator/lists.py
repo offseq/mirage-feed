@@ -17,6 +17,11 @@ def _values(records, key: str) -> list[str]:
     return sorted({r[key] for r in records})
 
 
+# pfBlockerNG reads a bare a.b.c.0 as a.b.c.0/24; an explicit /32 keeps it one address.
+def _cidr32(ips: list[str]) -> list[str]:
+    return [f"{ip}/32" for ip in ips]
+
+
 def _top_passwords(s: Snapshot) -> list[str]:
     ranked = sorted(s.lists["passwords"], key=lambda r: (-int(r["sources"]), r["value"]))
     return [r["value"] for r in ranked[:100]]
@@ -47,6 +52,7 @@ def _diff(v4_7d: list[str], prev: Path | None, day: str) -> tuple[list[str], lis
 def render(s: Snapshot, prev: Path | None = None) -> list[Artifact]:
     v4_7d = [r["ip"] for r in s.blockable("7d", 4)]
     v4_30d = [r["ip"] for r in s.blockable("30d", 4)]
+    top10k = [r["ip"] for r in s.ranked_v4(10000)]
     added, removed = _diff(v4_7d, prev, s.day)
     scanners = sorted((r["ip"] for r in s.lists["scanners"]), key=ip_key)
     scan4 = [ip for ip in scanners if ":" not in ip]
@@ -57,8 +63,9 @@ def render(s: Snapshot, prev: Path | None = None) -> list[Artifact]:
         _txt("ipv4-30d.txt", v4_30d, "30d", EDL),
         _txt("ipv6-7d.txt", [r["ip"] for r in s.blockable("7d", 6)], "7d", EDL),
         _txt("ipv4-top1k.txt", [r["ip"] for r in s.ranked_v4(1000)], "7d", EDL),
-        _txt("ipv4-top10k.txt", [r["ip"] for r in s.ranked_v4(10000)], "7d", EDL),
-        _txt("ipv4-7d-cidr32.txt", [f"{ip}/32" for ip in v4_7d], "7d", ("aws-waf",)),
+        _txt("ipv4-top10k.txt", top10k, "7d", EDL),
+        _txt("ipv4-7d-cidr32.txt", _cidr32(v4_7d), "7d", ("aws-waf", "pfblockerng")),
+        _txt("ipv4-top10k-cidr32.txt", _cidr32(top10k), "7d", ("pfblockerng",)),
         _txt("ipv4-added-1d.txt", added, "1d", ("siem", "change-review")),
         _txt("ipv4-removed-1d.txt", removed, "1d", ("siem", "change-review")),
         _txt("anonymizers-7d.txt", [r["ip"] for r in s.anonymizers()], "7d", ("siem", "enrichment")),

@@ -46,6 +46,8 @@ def test_plain_lists(out):
     assert all(ipaddress.ip_network(n).prefixlen == 64 for n in text_lines(out, "latest/ipv6-7d.txt"))
     assert set(text_lines(out, "latest/ipv4-1d.txt")) <= set(v4) <= set(text_lines(out, "latest/ipv4-30d.txt"))
     assert text_lines(out, "latest/ipv4-7d-cidr32.txt") == [f"{ip}/32" for ip in v4]
+    top = text_lines(out, "latest/ipv4-top10k.txt")
+    assert top and text_lines(out, "latest/ipv4-top10k-cidr32.txt") == [f"{ip}/32" for ip in top]
     assert text_lines(out, "latest/passwords-top100.txt")[0] == "123456"
 
 
@@ -435,7 +437,7 @@ def test_stats_are_whitelisted(snapshot_raw):
 
 def test_feed_index_and_sums(out):
     feed = json.loads((out / "feed.json").read_text())
-    assert feed["schema_version"] == "2.2"
+    assert feed["schema_version"] == "2.3"
     assert "SHA256SUMS" not in {f["path"] for f in feed["files"]}
     by_path = {f["path"]: f for f in feed["files"]}
     assert by_path["latest/ipv4-7d.txt"]["count"] == len(text_lines(out, "latest/ipv4-7d.txt"))

@@ -184,7 +184,7 @@ function integrations(): string {
   return [
     recipe(
       "pfSense / OPNsense",
-      `<p>Firewall &gt; Aliases &gt; Add. Type <b>URL Table (IPs)</b>, URL ${copyable(ip7, "pfSense URL")}, refresh <b>1 day</b>. Use the alias as the source of a block rule on WAN.</p>`,
+      `<p>Firewall &gt; Aliases &gt; Add. Type <b>URL Table (IPs)</b>, URL ${copyable(ip7, "pfSense URL")}, refresh <b>1 day</b>. Use the alias as the source of a block rule on WAN. In pfBlockerNG use <code>ipv4-7d-cidr32.txt</code> or <code>ipv4-top10k-cidr32.txt</code>: it reads a bare address ending in .0 as a whole /24.</p>`,
     ),
     recipe(
       "FortiGate",

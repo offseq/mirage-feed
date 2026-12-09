@@ -47,7 +47,9 @@ describe.skipIf(!OUT)("a locally built feed", () => {
     for (const v of sample("latest/ipv4-7d.txt")) expect(await json(v), v).toMatchObject({ listed: true, scanner: false, record: expect.any(Object) });
     for (const v of sample("latest/ipv4-30d.txt")) expect(await json(v), v).toMatchObject({ listed: true });
     for (const v of sample("latest/ipv6-7d.txt")) expect(await json(v), v).toMatchObject({ listed: true, lists: expect.arrayContaining(["ipv6-7d.txt"]) });
-    for (const v of sample("latest/anonymizers-7d.txt")) expect(await json(v), v).toMatchObject({ listed: false, anonymizer: true });
+    for (const v of sample("latest/anonymizers-7d.txt")) expect(await json(v), v).toMatchObject({ listed: false, anonymizer: true, indexable: false });
+    for (const v of sample("latest/ipv4-30d.txt").filter((v) => !lines("latest/ipv4-7d.txt").includes(v))) expect(await json(v), v).toMatchObject({ indexable: false });
+    for (const v of sample("latest/ip-pages.txt")) expect(await json(v), v).toMatchObject({ indexable: true });
     for (const v of sample("latest/known-scanners-ipv4.txt")) expect(await json(v), v).toMatchObject({ listed: false, scanner: true });
     for (const v of sample("latest/ipv4-removed-1d.txt")) expect((await json(v)).lists, v).not.toContain("ipv4-7d.txt");
   });

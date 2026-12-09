@@ -87,7 +87,7 @@ describe("pages", () => {
     expect(privacy).toContain("The 100 most attempted passwords, without usernames.");
     expect(privacy).toContain("the MISP feed carries up to 7 previous daily events");
     expect(await (await call(env, "/robots.txt")).text()).toContain("Sitemap: https://feeds.offseq.com/sitemap.xml");
-    expect(await (await call(env, "/sitemap.xml")).text()).toContain("<loc>https://feeds.offseq.com/privacy</loc>");
+    expect(await (await call(env, "/sitemap-pages.xml")).text()).toContain("<loc>https://feeds.offseq.com/privacy</loc>");
     vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-10-24T15:30:00Z"));
     const sec = await (await call(env, "/.well-known/security.txt")).text();
     expect(sec).toContain("Contact: https://cvd.cert.lv/programs/view/101\nContact: mailto:security@offseq.com\n");

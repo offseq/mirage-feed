@@ -212,11 +212,13 @@ VPN_CLIENT_UA = re.compile(
     r"|^connect/[0-9]",
     re.I,
 )
+# Real services that call into customer sites: an IDS rule on them would fire for every customer.
+SERVICE_UA = re.compile(r"jetpack by wordpress\.com", re.I)
 # A browser engine marker: such UAs are hunting leads, but an IDS rule on them would fire on real users.
 ENGINE_UA = re.compile(r"applewebkit/|gecko/|trident/|presto/", re.I)
 LIBRARY_UA = re.compile(
     r"^(curl|wget|python-requests|python-urllib|python-httpx|aiohttp|go-http-client|okhttp|axios|node-fetch|undici"
-    r"|java|apache-httpclient|libwww-perl|vlc|ureq|reqwest|postmanruntime)\b",
+    r"|java|apache-httpclient|libwww-perl|vlc|libvlc|ureq|reqwest|postmanruntime)\b",
     re.I,
 )
 BROWSER_TOKENS = frozenset(
@@ -296,7 +298,7 @@ def _browser(ua: str) -> bool:
 def alertable_ua(ua: str) -> bool:
     if ATTACK_TOOL_UA.search(ua):
         return True
-    return not (VPN_CLIENT_UA.search(ua) or ENGINE_UA.search(ua))
+    return not (VPN_CLIENT_UA.search(ua) or SERVICE_UA.search(ua) or ENGINE_UA.search(ua))
 
 
 def user_agent_ok(ua: str) -> bool:

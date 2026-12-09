@@ -9,7 +9,7 @@ import zlib
 
 import pytest
 
-from generator import benign, build, check, fetch, firewall, nsm, readme
+from generator import benign, build, check, fetch, firewall, lookup, nsm, readme
 from generator.common import Snapshot, ip_key, parse_ts
 from generator.netlist import Allowlist
 
@@ -234,6 +234,49 @@ def test_lookup_shards_cover_the_lists(out):
     assert "latest/lookup/: 198.51.100.250 missing" in errors
     assert "latest/lookup/: 198.51.100.24 missing" in errors
     assert any(e.startswith("latest/lookup/: 198.51.100.9 lists ['ipv4-7d.txt']") for e in errors)
+
+
+def shard_of(out, value) -> dict:
+    return json.loads((out / lookup.shard(value)).read_text())[value]
+
+
+def test_only_listed_attackers_on_unshared_addresses_are_indexable(tmp_path):
+    raw = snap()
+    by_ip = {r["ip"]: r for r in raw["ips"]}
+    by_ip["198.51.100.10"]["tags"] = ["ssh-bruteforce", "cgnat"]
+    by_ip["198.51.100.26"].update(tags=["vpn-bruteforce"], attack=["T1110"], cves=[])
+    out = run_build(tmp_path, raw)
+    pages = lines(out, lookup.PAGES)
+    week = set(lines(out, V4_7D)) | set(lines(out, "latest/ipv6-7d.txt"))
+    assert pages == sorted(week - {"198.51.100.10", "198.51.100.26"}, key=ip_key)
+    assert {"198.51.100.9", "2001:db8:4:48::/64"} <= set(pages)
+    # Anonymizer, 30-day only, scanner: never indexable.
+    assert not {"198.51.100.24", "203.0.113.8", "192.0.2.10"} & set(pages)
+    assert shard_of(out, "198.51.100.9")["index"] is True
+    for value in ("198.51.100.10", "198.51.100.26", "203.0.113.8", "198.51.100.24", "192.0.2.10"):
+        assert "index" not in shard_of(out, value), value
+    feed = {f["path"]: f for f in json.loads((out / "feed.json").read_text())["files"]}
+    assert feed[lookup.PAGES]["count"] == len(pages)
+    assert check.check_lookup(out) == []
+
+
+def test_lookup_gate_rejects_pages_that_are_not_flagged_unshared_attackers(out):
+    pages = lines(out, lookup.PAGES)
+    shard = json.loads((out / "latest/lookup/v4/198.json").read_text())
+    shard["198.51.100.9"]["record"]["tags"] = ["cgnat"]
+    shard["198.51.100.24"]["index"] = True
+    (out / "latest/lookup/v4/198.json").write_text(json.dumps(shard))
+    scanners = json.loads((out / lookup.shard("192.0.2.10")).read_text())
+    scanners["192.0.2.10"]["index"] = True
+    (out / lookup.shard("192.0.2.10")).write_text(json.dumps(scanners))
+    (out / lookup.PAGES).write_text("\n".join([*pages[1:], "198.51.100.24", "192.0.2.10", "203.0.113.8"]) + "\n")
+    errors = check.check_lookup(out)
+    bad = "is not an attacker on an unshared address in a 7-day list"
+    assert f"{lookup.PAGES}: not sorted or not unique" in errors
+    assert f"{lookup.DIR}: {pages[0]} is flagged but not in {lookup.PAGES}" in errors
+    assert f"{lookup.PAGES}: 203.0.113.8 is not flagged in {lookup.DIR}" in errors
+    for value in ("198.51.100.9", "198.51.100.24", "192.0.2.10", "203.0.113.8"):
+        assert f"{lookup.PAGES}: {value} {bad}" in errors, value
 
 
 def test_fetch_retries_incomplete_read(monkeypatch, tmp_path):

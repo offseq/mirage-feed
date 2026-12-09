@@ -26,14 +26,16 @@ export interface Lookup {
   lists: string[];
   scanner: boolean;
   anonymizer: boolean;
+  indexable: boolean;
   record: IpRecord | null;
   day: string | null;
   generated: string | null;
 }
 
-type Shard = Record<string, { lists?: string[]; record?: IpRecord }>;
+type Shard = Record<string, { lists?: string[]; record?: IpRecord; index?: boolean }>;
 
 const BLOCKLISTS = new Set(["ipv4-1d.txt", "ipv4-7d.txt", "ipv4-30d.txt", "ipv6-7d.txt"]);
+const WEEK = new Set(["ipv4-7d.txt", "ipv6-7d.txt"]);
 const LIST_ORDER = ["ipv4-1d.txt", "ipv4-7d.txt", "ipv4-30d.txt", "ipv6-7d.txt", "anonymizers-7d.txt", "known-scanners-ipv4.txt", "known-scanners-ipv6.txt"];
 
 // The build splits every IP list by first IPv4 octet or first IPv6 hextet, so a lookup reads one small file.
@@ -62,12 +64,16 @@ export async function lookup(addr: Addr, env: Env, origin: string, ctx: Executio
   const entry = Object.hasOwn(shard, addr.value) ? shard[addr.value] : undefined;
   // The top lists are subsets of ipv4-7d.txt; the page names the windows only.
   const lists = LIST_ORDER.filter((l) => entry?.lists?.includes(l));
+  const scanner = lists.some((l) => l.startsWith("known-scanners-"));
+  const anonymizer = lists.includes("anonymizers-7d.txt");
   return {
     ip: addr.value,
     listed: lists.some((l) => BLOCKLISTS.has(l)),
     lists,
-    scanner: lists.some((l) => l.startsWith("known-scanners-")),
-    anonymizer: lists.includes("anonymizers-7d.txt"),
+    scanner,
+    anonymizer,
+    // The build decides; the list check keeps a stray flag from exposing an unlisted or shared address.
+    indexable: entry?.index === true && !anonymizer && !scanner && !!entry.record && lists.some((l) => WEEK.has(l)),
     record: entry?.record ?? null,
     day: feed.day ?? null,
     generated: feed.generated ?? null,
@@ -95,6 +101,53 @@ function verdict(l: Lookup): string {
   return "Not listed. This address is in none of the current lists.";
 }
 
+const ACTIVITY: Record<string, string> = {
+  "ssh-bruteforce": "SSH brute force",
+  "telnet-bruteforce": "Telnet brute force",
+  "web-exploit": "web exploits",
+  "web-scan": "web scanning",
+  smb: "SMB attacks",
+  rdp: "RDP attacks",
+  "vnc-bruteforce": "VNC brute force",
+  "sip-fraud": "SIP toll fraud",
+  "sip-bruteforce": "SIP brute force",
+  "db-bruteforce": "database brute force",
+  "db-ransom": "database ransom",
+  "mail-bruteforce": "mail login brute force",
+  "vpn-bruteforce": "VPN login brute force",
+  "shell-commands": "shell commands",
+  "mirai-like": "Mirai-like botnet",
+};
+// These describe the address, not what it did.
+const SOURCE_TAGS = new Set(["cgnat", "vpn-exit", "tor-exit"]);
+
+const activity = (r: IpRecord): string[] => [
+  ...(r.tags ?? []).filter((t) => !SOURCE_TAGS.has(t)).map((t) => ACTIVITY[t] ?? t.replaceAll("-", " ")),
+  ...(r.cves ?? []).slice(0, 3),
+];
+
+const dateOf = (iso: string | undefined) => (iso && /^\d{4}-\d\d-\d\d/.test(iso) ? iso.slice(0, 10) : "");
+
+function summary(ip: string, r: IpRecord): string {
+  const net = r.asn ? ` (AS${r.asn}${r.as_org ? ` ${r.as_org}` : ""}${r.country ? `, ${r.country}` : ""})` : "";
+  const acts = activity(r);
+  const seen = dateOf(r.last_seen);
+  return `${ip}${net} was seen attacking ${num(r.sensors)} Mirage honeypots in ${num(r.networks)} networks${acts.length ? `: ${acts.join(", ")}` : ""}.${seen ? ` Last seen ${seen}.` : ""}`;
+}
+
+export interface PageMeta {
+  title: string;
+  description: string;
+}
+
+export function pageMeta(l: Lookup): PageMeta | null {
+  if (!l.indexable || !l.record) return null;
+  return {
+    title: `${l.ip} – seen attacking ${num(l.record.sensors)} honeypots in ${num(l.record.networks)} networks | Mirage Feed`,
+    description: `${summary(l.ip, l.record)} Listed in the Mirage Feed 7-day blocklist.`,
+  };
+}
+
 export function renderLookup(l: Lookup): string {
   const r = l.record;
   const network = r?.asn ? `AS${esc(r.asn)}${r.as_org ? ` ${esc(r.as_org)}` : ""}${r.country ? ` <span class="dim">${esc(r.country)}</span>` : ""}` : null;
@@ -119,9 +172,10 @@ export function renderLookup(l: Lookup): string {
     : "";
   return `<section aria-labelledby="h-ip"><h1 id="h-ip">Address <code class="addr">${esc(l.ip)}</code></h1>
 <p class="msg${l.listed ? " err" : ""}">${esc(verdict(l))}</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Details for ${esc(l.ip)}"><table><tbody>${table}</tbody></table></div>
+${r ? `<p>${esc(summary(l.ip, r))}</p>\n` : ""}<div class="scroll" tabindex="0" role="region" aria-label="Details for ${esc(l.ip)}"><table><tbody>${table}</tbody></table></div>
 ${build}
 ${removal}
+<p>How an address gets listed: <a href="/#methodology">listing rules</a>.</p>
 <p>Session timelines, payloads and every source, including single-sensor activity: <a href="${esc(upsell("ip-lookup"))}">full context in OffSeq Mirage</a>.</p>
 </section>
 <section aria-labelledby="h-again"><h2 id="h-again">Look up another address</h2>

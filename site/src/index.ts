@@ -5,12 +5,13 @@ import { getFeedFile, getFeedJson, isAllowedPath, serveFeedFile } from "./feed";
 import { STALE_AFTER_H, datasetLd, renderHome, type FeedIndex, type Stats } from "./home";
 import { ISO, SITE, layout, num } from "./html";
 import { MINISIGN_PUB, renderAtom, securityTxt, type HistoryRow } from "./meta";
-import { lookup, lookupForm, renderLookup, type Lookup } from "./lookup";
+import { lookup, lookupForm, pageMeta, renderLookup, type Lookup, type PageMeta } from "./lookup";
 import { PRIVACY_UPDATED, REMOVAL_SENT, type RemovalForm, renderNotFound, renderPrivacy, renderRemoval, renderRemovalSent } from "./pages";
 import { TooLarge, forwardRemoval, readRemoval, validate, verifyTurnstile, type RemovalInput } from "./removal";
 import { checkFreshness, type DispatchReport } from "./alert";
 import { dispatchPublish } from "./dispatch";
 import { authorized, challenge, secure, type Kind } from "./security";
+import { IP_PAGES, ipShards, ipUrls, sitemapIndex, urlset, type SitemapUrl } from "./sitemap";
 
 const DESCRIPTION =
   "Free daily threat intelligence from the OffSeq Mirage honeypot fleet: handshake-verified attacker IPs, exploited CVEs, payload URLs and fingerprints. CC BY 4.0, TLP:CLEAR.";
@@ -170,8 +171,16 @@ async function og(req: Request, env: Env, ctx: ExecutionContext): Promise<Respon
 const LOOKUP_DESCRIPTION = "Check whether an IP address is in the Mirage Feed, with its sightings, network, services and ATT&CK techniques.";
 
 // no-transform stops Cloudflare injecting its analytics beacon, which would report the looked-up address in the URL.
-function lookupPage(env: Env, path: string, title: string, body: string, status = 200, cache = "private, max-age=300"): Response {
-  const res = page(env, path, title, body, { status, noindex: true, canonical: false, noreferrer: true, description: LOOKUP_DESCRIPTION, cache });
+// Only a page with meta is indexable; every other lookup stays noindex and uncanonical.
+function lookupPage(env: Env, path: string, title: string, body: string, status = 200, cache = "private, max-age=300", meta: PageMeta | null = null): Response {
+  const res = page(env, path, meta?.title ?? title, body, {
+    status,
+    noindex: !meta,
+    canonical: !!meta,
+    noreferrer: true,
+    description: meta?.description ?? LOOKUP_DESCRIPTION,
+    cache,
+  });
   res.headers.set("cache-control", `${res.headers.get("cache-control")}, no-transform`);
   return res;
 }
@@ -212,7 +221,7 @@ async function ipLookup(req: Request, env: Env, ctx: ExecutionContext, path: str
   if (!result) return fail(503, "Lookup data is not available right now. Try again later.", { "retry-after": "300" });
   count(req, env, "/ip", outcome(result));
   if (wantsJson) return json(result, 200, "private, max-age=300", { "x-robots-tag": "noindex" });
-  return lookupPage(env, path, `${addr.value} in the Mirage Feed`, renderLookup(result));
+  return lookupPage(env, `/ip/${addr.slug}`, `${addr.value} in the Mirage Feed`, renderLookup(result), 200, undefined, pageMeta(result));
 }
 
 const outcome = (l: Lookup) => (l.scanner ? "scanner" : l.anonymizer && !l.listed ? "anonymizer" : l.listed ? "listed" : "not-listed");
@@ -261,18 +270,27 @@ function robots(env: Env): string {
   return isShadow(env) ? "User-agent: *\nDisallow: /\n" : `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`;
 }
 
-async function sitemap(req: Request, env: Env, ctx: ExecutionContext): Promise<string> {
-  const feed = await getFeedJson<FeedIndex>("feed.json", env, new URL(req.url).origin, ctx);
-  const day = ISO.test(feed?.generated ?? "") ? feed!.generated! : null;
-  const urls: [string, string | null][] = [["/", day], ["/removal", null], ["/privacy", PRIVACY_UPDATED]];
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(([p, mod]) => `<url><loc>${SITE}${p}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ""}</url>`).join("\n")}
-</urlset>
-`;
+const XML = "application/xml; charset=utf-8";
+
+async function sitemap(req: Request, env: Env, ctx: ExecutionContext, path: string): Promise<Response> {
+  const origin = new URL(req.url).origin;
+  const feed = await getFeedJson<FeedIndex>("feed.json", env, origin, ctx);
+  const generated = ISO.test(feed?.generated ?? "") ? feed!.generated! : null;
+  const day = /^\d{4}-\d\d-\d\d$/.test(feed?.day ?? "") ? feed!.day! : null;
+  const shards = ipShards(feed?.files?.find((f) => f.path === IP_PAGES)?.count ?? 0);
+  const ok = (body: string) => text(body, XML, 200, { "cache-control": "public, max-age=3600" });
+  if (path === "/sitemap.xml") {
+    const ips = Array.from({ length: shards }, (_, i): SitemapUrl => [`/sitemap-ips-${i + 1}.xml`, day]);
+    return ok(sitemapIndex([["/sitemap-pages.xml", generated], ...ips]));
+  }
+  if (path === "/sitemap-pages.xml") return ok(urlset([["/", generated], ["/removal", null], ["/privacy", PRIVACY_UPDATED]]));
+  const unavailable = () => text("Sitemap not available, retry later.\n", TEXT, 503, { "cache-control": NO_STORE, "retry-after": "300" });
+  if (!feed) return unavailable();
+  const n = Number(path.slice(13, -4));
+  if (!Number.isInteger(n) || n < 1 || n > shards) return text("Not found.\n", TEXT, 404, { "cache-control": "public, max-age=300" });
+  const res = await getFeedFile(IP_PAGES, env, origin, ctx);
+  return res.ok ? ok(urlset(ipUrls(await res.text(), n, day))) : unavailable();
 }
-
-
 
 const FEED_ROOT = new Set(["/feed.json", "/stats.json", "/history.json"]);
 
@@ -323,6 +341,8 @@ async function route(req: Request, env: Env, ctx: ExecutionContext, path: string
     return [res, res.headers.get("content-type")?.startsWith("application/json") ? "asset" : "lookup"];
   }
 
+  if (/^\/sitemap-ips-[1-9]\d{0,3}\.xml$/.test(path)) return [await sitemap(req, env, ctx, path), "asset"];
+
   const static_ = ASSETS[path];
   if (static_) {
     const cache = static_.immutable ? "public, max-age=31536000, immutable" : "public, max-age=86400";
@@ -360,7 +380,8 @@ async function route(req: Request, env: Env, ctx: ExecutionContext, path: string
     case "/robots.txt":
       return [text(robots(env), TEXT, 200, hour), "asset"];
     case "/sitemap.xml":
-      return [text(await sitemap(req, env, ctx), "application/xml; charset=utf-8", 200, hour), "asset"];
+    case "/sitemap-pages.xml":
+      return [await sitemap(req, env, ctx, path), "asset"];
     case "/security.txt":
       return [redirect("/.well-known/security.txt", 301), "asset"];
     case "/.well-known/security.txt":
