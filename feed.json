@@ -1,0 +1,1159 @@
+{
+  "build": "fe9e437f8eae7860",
+  "day": "2026-12-11",
+  "files": [
+    {
+      "bytes": 529,
+      "consumers": [],
+      "count": 1,
+      "format": "text",
+      "path": "LICENSE-DATA",
+      "sha256": "59e8a385fef775ac2440ca2910d7dc2cee67d1d25f8cf3586f1795d0cb714830",
+      "window": null
+    },
+    {
+      "bytes": 13519,
+      "consumers": [
+        "feeds.offseq.com",
+        "atom"
+      ],
+      "count": 49,
+      "format": "json",
+      "path": "history.json",
+      "sha256": "2010cd172dd44277246b6084aef0ca6b9c5799d76f178edb43a5e3e89139dd1f",
+      "window": "90d"
+    },
+    {
+      "bytes": 2710,
+      "consumers": [
+        "siem",
+        "enrichment"
+      ],
+      "count": 193,
+      "format": "txt",
+      "path": "latest/anonymizers-7d.txt",
+      "sha256": "fdaa0705c45de1632e6b688012b6c68a0f091cefcada9ef10be5613b94c7fc93",
+      "window": "7d"
+    },
+    {
+      "bytes": 646517,
+      "consumers": [
+        "splunk",
+        "sentinel",
+        "elastic"
+      ],
+      "count": 3998,
+      "format": "csv",
+      "path": "latest/attackers-7d.csv",
+      "sha256": "ee012b7d00d94eccb4e63508eea57186c35e0b14dc1b73a78e4372072bc6f565",
+      "window": "7d"
+    },
+    {
+      "bytes": 646517,
+      "consumers": [
+        "opencti"
+      ],
+      "count": 3998,
+      "format": "csv",
+      "path": "latest/attackers-ipv4-7d.csv",
+      "sha256": "ee012b7d00d94eccb4e63508eea57186c35e0b14dc1b73a78e4372072bc6f565",
+      "window": "7d"
+    },
+    {
+      "bytes": 134051,
+      "consumers": [
+        "crowdsec"
+      ],
+      "count": 3805,
+      "format": "crowdsec-csv",
+      "path": "latest/crowdsec/mirage-7d.csv",
+      "sha256": "353f30e076131b9e7d516c3fa84d838d9a04eb8181c5a305396007e3ec3b5d3c",
+      "window": "7d"
+    },
+    {
+      "bytes": 987,
+      "consumers": [
+        "siem",
+        "vuln-mgmt"
+      ],
+      "count": 10,
+      "format": "csv",
+      "path": "latest/cves-7d.csv",
+      "sha256": "a03a2ed3cd19e792f9aafafa97bc396401cfa299d40fae6d954c9ad39c8a14bd",
+      "window": "7d"
+    },
+    {
+      "bytes": 128851,
+      "consumers": [
+        "defender-for-endpoint"
+      ],
+      "count": 500,
+      "format": "defender-csv",
+      "path": "latest/defender/defender-top500.csv",
+      "sha256": "462c6592f34b483d6eafad38a6186abfd993a040173103979dddf4fa17d30608",
+      "window": "7d"
+    },
+    {
+      "bytes": 40,
+      "consumers": [
+        "dns-rpz",
+        "edl",
+        "siem"
+      ],
+      "count": 1,
+      "format": "txt",
+      "path": "latest/domains-7d.txt",
+      "sha256": "343cf0d37f8e215daf78a45931db2fc69ae641db0db1ed02735a5d445384f5ed",
+      "window": "7d"
+    },
+    {
+      "bytes": 18156,
+      "consumers": [
+        "zeek",
+        "suricata"
+      ],
+      "count": 200,
+      "format": "csv",
+      "path": "latest/fingerprints.csv",
+      "sha256": "fe2339345cbc35c850dffb508eadea83a54bf021ef26e0076b401e1cc7bd32ac",
+      "window": null
+    },
+    {
+      "bytes": 0,
+      "consumers": [
+        "edr",
+        "siem"
+      ],
+      "count": 0,
+      "format": "txt",
+      "path": "latest/hashes-sha256-30d.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "window": "30d"
+    },
+    {
+      "bytes": 51,
+      "consumers": [
+        "zeek",
+        "siem"
+      ],
+      "count": 0,
+      "format": "csv",
+      "path": "latest/hassh.csv",
+      "sha256": "6d9219b11f70b25ac86dd8999a7351f6ef93e879bfebf7bda0616d0dd0adedc1",
+      "window": null
+    },
+    {
+      "bytes": 35548,
+      "consumers": [
+        "feeds.offseq.com"
+      ],
+      "count": 2502,
+      "format": "txt",
+      "path": "latest/ip-pages.txt",
+      "sha256": "55af8273bf68cbf60118354363ccf407eefa7797d5ae3eb413bc6f0154012d6f",
+      "window": "7d"
+    },
+    {
+      "bytes": 115425,
+      "consumers": [
+        "ipset",
+        "iptables"
+      ],
+      "count": 3805,
+      "format": "ipset-restore",
+      "path": "latest/ipset/mirage.ipset",
+      "sha256": "49f1cb21bd6b7ea093c8d88a8ed74cf61a24eeeeb80e438f612cd3fce8913dfa",
+      "window": "7d"
+    },
+    {
+      "bytes": 19030,
+      "consumers": [
+        "pfsense",
+        "opnsense",
+        "fortigate",
+        "palo-alto",
+        "crowdsec",
+        "ipset"
+      ],
+      "count": 1343,
+      "format": "txt",
+      "path": "latest/ipv4-1d.txt",
+      "sha256": "4aa0db77fc7ed0c1d65a0e77e0c3e76f23f3476a3c082e12c17565c97201cd2d",
+      "window": "1d"
+    },
+    {
+      "bytes": 125190,
+      "consumers": [
+        "pfsense",
+        "opnsense",
+        "fortigate",
+        "palo-alto",
+        "crowdsec",
+        "ipset"
+      ],
+      "count": 8816,
+      "format": "txt",
+      "path": "latest/ipv4-30d.txt",
+      "sha256": "e928a707bfd98e2a35b5410e3d156108f465115790a02657d4bf5622bc78ecf3",
+      "window": "30d"
+    },
+    {
+      "bytes": 65532,
+      "consumers": [
+        "aws-waf",
+        "pfblockerng"
+      ],
+      "count": 3805,
+      "format": "txt",
+      "path": "latest/ipv4-7d-cidr32.txt",
+      "sha256": "c68353f042551965a93dcfa401376cb49044413e6eebc06de2bc02068a893d7c",
+      "window": "7d"
+    },
+    {
+      "bytes": 54117,
+      "consumers": [
+        "pfsense",
+        "opnsense",
+        "fortigate",
+        "palo-alto",
+        "crowdsec",
+        "ipset"
+      ],
+      "count": 3805,
+      "format": "txt",
+      "path": "latest/ipv4-7d.txt",
+      "sha256": "b38a6b96f6ca0418674cc6469de0c5607577758b93171111b9a327911cbea5a7",
+      "window": "7d"
+    },
+    {
+      "bytes": 5619,
+      "consumers": [
+        "siem",
+        "change-review"
+      ],
+      "count": 399,
+      "format": "txt",
+      "path": "latest/ipv4-added-1d.txt",
+      "sha256": "d002bf70be8a5dfe72728938ec80bf43c1798ddbdbe1df848093296703ac3ec2",
+      "window": "1d"
+    },
+    {
+      "bytes": 5460,
+      "consumers": [
+        "siem",
+        "change-review"
+      ],
+      "count": 385,
+      "format": "txt",
+      "path": "latest/ipv4-removed-1d.txt",
+      "sha256": "69b65912f5590dbfde63418567a7a15d1f2bd6555982bb02fd04d13391b55d95",
+      "window": "1d"
+    },
+    {
+      "bytes": 42348,
+      "consumers": [
+        "pfblockerng"
+      ],
+      "count": 2462,
+      "format": "txt",
+      "path": "latest/ipv4-top10k-cidr32.txt",
+      "sha256": "001d9e3163d8ba760e8b7c2dd5200257a85e80493a4e4ecc21d2d32a9cb54480",
+      "window": "7d"
+    },
+    {
+      "bytes": 34962,
+      "consumers": [
+        "pfsense",
+        "opnsense",
+        "fortigate",
+        "palo-alto",
+        "crowdsec",
+        "ipset"
+      ],
+      "count": 2462,
+      "format": "txt",
+      "path": "latest/ipv4-top10k.txt",
+      "sha256": "e8baa18a7fb9794f12337d5e957c4f478a193d23d555a5fa6798b0cf1b706865",
+      "window": "7d"
+    },
+    {
+      "bytes": 14158,
+      "consumers": [
+        "pfsense",
+        "opnsense",
+        "fortigate",
+        "palo-alto",
+        "crowdsec",
+        "ipset"
+      ],
+      "count": 1000,
+      "format": "txt",
+      "path": "latest/ipv4-top1k.txt",
+      "sha256": "506d2d3937eb8d128ab02aff022e4118d43d086f4befe41d4569d9d96141f78c",
+      "window": "7d"
+    },
+    {
+      "bytes": 0,
+      "consumers": [
+        "pfsense",
+        "opnsense",
+        "fortigate",
+        "palo-alto",
+        "crowdsec",
+        "ipset"
+      ],
+      "count": 0,
+      "format": "txt",
+      "path": "latest/ipv6-7d.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "window": "7d"
+    },
+    {
+      "bytes": 111806,
+      "consumers": [
+        "allowlist"
+      ],
+      "count": 7815,
+      "format": "txt",
+      "path": "latest/known-scanners-ipv4.txt",
+      "sha256": "611da90406c6a3be3360612acacb8affa2e400a798234a2a85df1fa82d661641",
+      "window": null
+    },
+    {
+      "bytes": 1106,
+      "consumers": [
+        "allowlist"
+      ],
+      "count": 49,
+      "format": "txt",
+      "path": "latest/known-scanners-ipv6.txt",
+      "sha256": "a98918aa0bba00e057e4df10fde0cad378e3aa7332bce84aa351a2883761c630",
+      "window": null
+    },
+    {
+      "bytes": 2252264,
+      "consumers": [
+        "feeds.offseq.com"
+      ],
+      "count": 16873,
+      "files": 217,
+      "format": "ip-lookup-shards",
+      "path": "latest/lookup/",
+      "sha256": "0db8321c8abbbd05e4cc53b2d5c4c9898b18c51264d5e4a9e9a4682275f68bc9",
+      "window": "30d"
+    },
+    {
+      "bytes": 595300,
+      "consumers": [
+        "mikrotik"
+      ],
+      "count": 3805,
+      "format": "routeros-script",
+      "path": "latest/mikrotik/mirage-7d.rsc",
+      "sha256": "38ea718cf7a79822f02527a3b43a3794dfa5cbc8f47ccc6b8c5e5e6500af73cd",
+      "window": "7d"
+    },
+    {
+      "bytes": 58624,
+      "consumers": [
+        "nftables"
+      ],
+      "count": 3805,
+      "format": "nftables",
+      "path": "latest/nft/mirage.nft",
+      "sha256": "4269034cb1a71eba95a766a29bf4df6d1f524188509c2ef64e459c8f14ee24bf",
+      "window": "7d"
+    },
+    {
+      "bytes": 889,
+      "consumers": [
+        "password-policy"
+      ],
+      "count": 100,
+      "format": "txt",
+      "path": "latest/passwords-top100.txt",
+      "sha256": "b215a6e0a9d4637498eb3c3a9ba7a34b723cae87d7d8048556bb5e527217fbb2",
+      "window": null
+    },
+    {
+      "bytes": 8230,
+      "consumers": [
+        "hunting"
+      ],
+      "count": 451,
+      "format": "txt",
+      "path": "latest/paths-7d.txt",
+      "sha256": "eb2b7e99afed5b50f480d8dd4f2c887780316203cec19a3b4da440ff8024fb38",
+      "window": "7d"
+    },
+    {
+      "bytes": 119838,
+      "consumers": [
+        "elastic",
+        "splunk",
+        "jq"
+      ],
+      "count": 4006,
+      "format": "ndjson+gzip",
+      "path": "latest/records-7d.ndjson.gz",
+      "sha256": "420d073ecc298087402745f24c5d193b89f8fdc3931654567c5681c28c0254dd",
+      "window": "7d"
+    },
+    {
+      "bytes": 9289859,
+      "consumers": [
+        "opencti",
+        "sentinel",
+        "misp",
+        "taxii-import"
+      ],
+      "count": 17297,
+      "format": "stix-2.1",
+      "path": "latest/stix/mirage.json",
+      "sha256": "7c8526f4cab4986631065167aed42c46ef380d0cdd5327fa631fb1e713958e78",
+      "window": "7d"
+    },
+    {
+      "bytes": 42,
+      "consumers": [
+        "suricata"
+      ],
+      "count": 1,
+      "format": "suricata-iprep-categories",
+      "path": "latest/suricata/categories.txt",
+      "sha256": "11f6626ca9d306bb8d1a6c49cb4c2749dbe1451ea5070dcc44a0904189177202",
+      "window": null
+    },
+    {
+      "bytes": 54117,
+      "consumers": [
+        "suricata"
+      ],
+      "count": 3805,
+      "format": "suricata-dataset",
+      "path": "latest/suricata/datasets/ips.lst",
+      "sha256": "b38a6b96f6ca0418674cc6469de0c5607577758b93171111b9a327911cbea5a7",
+      "window": "7d"
+    },
+    {
+      "bytes": 748,
+      "consumers": [
+        "suricata"
+      ],
+      "count": 16,
+      "format": "suricata-dataset",
+      "path": "latest/suricata/datasets/paths.lst",
+      "sha256": "f0b90880be78b225d22dcdbdbaea2ea51d122d317d7d95338c41398f423aa8f2",
+      "window": "7d"
+    },
+    {
+      "bytes": 0,
+      "consumers": [
+        "suricata"
+      ],
+      "count": 0,
+      "format": "suricata-dataset",
+      "path": "latest/suricata/datasets/sha256.lst",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "window": "30d"
+    },
+    {
+      "bytes": 226,
+      "consumers": [
+        "suricata"
+      ],
+      "count": 10,
+      "format": "suricata-dataset",
+      "path": "latest/suricata/datasets/uas.lst",
+      "sha256": "1536726dc027468b37a017f95724b005e2a6fb8aed25b96245f3f12ecee8c40f",
+      "window": "7d"
+    },
+    {
+      "bytes": 73311,
+      "consumers": [
+        "suricata"
+      ],
+      "count": 3805,
+      "format": "suricata-iprep",
+      "path": "latest/suricata/mirage-iprep.list",
+      "sha256": "e230ab04d70d8d7b2133b947a43a50194ca155241645f0c0ac29198ee68268c4",
+      "window": "7d"
+    },
+    {
+      "bytes": 774,
+      "consumers": [
+        "suricata"
+      ],
+      "count": 3,
+      "format": "suricata-rules",
+      "path": "latest/suricata/mirage.rules",
+      "sha256": "a88760b7118acc45f8a01e2a5b6f12b2177110d28bc1fcfc0423e3e89d53399e",
+      "window": null
+    },
+    {
+      "bytes": 18932,
+      "consumers": [
+        "suricata",
+        "suricata-update"
+      ],
+      "count": 3,
+      "format": "suricata-update",
+      "path": "latest/suricata/mirage.tar.gz",
+      "sha256": "d5171e115836119163bb2ab21e0a2c219257cb5ec9036873ead25610067beb6f",
+      "window": "7d"
+    },
+    {
+      "bytes": 278,
+      "consumers": [
+        "proxy",
+        "edl",
+        "siem"
+      ],
+      "count": 7,
+      "format": "txt",
+      "path": "latest/urls-7d.txt",
+      "sha256": "1fae7c923e763c82c7f4240397d6262b69a35de047430d2a1bc8ea8dbdf2d00b",
+      "window": "7d"
+    },
+    {
+      "bytes": 524,
+      "consumers": [
+        "hunting"
+      ],
+      "count": 14,
+      "format": "txt",
+      "path": "latest/user-agents-7d.txt",
+      "sha256": "6256410c62718f7e09dc5f0a534ddf44636ea2c573344b3f6aeb0e0dc6dc5fb9",
+      "window": "7d"
+    },
+    {
+      "bytes": 375677,
+      "consumers": [
+        "zeek"
+      ],
+      "count": 3823,
+      "format": "zeek-intel",
+      "path": "latest/zeek/mirage.intel",
+      "sha256": "49512650a2997c33b3671c1f553b49b60cbfbb0964de1fec88e791ba76f35ee7",
+      "window": "7d"
+    },
+    {
+      "bytes": 945896,
+      "consumers": [
+        "misp"
+      ],
+      "count": 4102,
+      "format": "misp-event",
+      "path": "misp/1876f425-02da-53d8-b29c-4033b1da9953.json",
+      "sha256": "ac0215199b5c8e9b9fa3b86867cecf53a060deea2fb7d12eb7efb5a7490600ae",
+      "window": "7d"
+    },
+    {
+      "bytes": 796355,
+      "consumers": [
+        "misp"
+      ],
+      "count": 3320,
+      "format": "misp-event",
+      "path": "misp/49ad8eda-0e68-57d4-8b49-b439abdb8b4c.json",
+      "sha256": "c3f7797e05d2f2b51549df1821e5131eb7044d56bca1d30060479c982b1d98f8",
+      "window": "7d"
+    },
+    {
+      "bytes": 751530,
+      "consumers": [
+        "misp"
+      ],
+      "count": 3132,
+      "format": "misp-event",
+      "path": "misp/4b193901-c7e1-5bba-a579-b7326e689a9e.json",
+      "sha256": "3b05d2f574d4f5c905569bc9b87f015d474bd5c84c51505fc3d60c6ad81c4d35",
+      "window": "7d"
+    },
+    {
+      "bytes": 834605,
+      "consumers": [
+        "misp"
+      ],
+      "count": 3482,
+      "format": "misp-event",
+      "path": "misp/a25f0714-b7e5-5ece-a0f2-e293b3898a53.json",
+      "sha256": "1eae0e5f1e56fbfa6dccbade73112f4c9fc3e59d2b956586b02ba202842b0ffd",
+      "window": "7d"
+    },
+    {
+      "bytes": 923424,
+      "consumers": [
+        "misp"
+      ],
+      "count": 4030,
+      "format": "misp-event",
+      "path": "misp/bf61b499-4ba8-5690-a49b-7159bbeab05f.json",
+      "sha256": "44c7a9b739216dc463d1712c8fa2b0ea5a51be1c5aabc2938829336af4a89156",
+      "window": "7d"
+    },
+    {
+      "bytes": 934085,
+      "consumers": [
+        "misp"
+      ],
+      "count": 3908,
+      "format": "misp-event",
+      "path": "misp/c7c27363-b882-570b-9a39-cd61cb384e94.json",
+      "sha256": "c4ea5a17eb5c3c1dda179d37c555c7e6446c86714f7d6a6b1254e5039175dc8b",
+      "window": "7d"
+    },
+    {
+      "bytes": 877188,
+      "consumers": [
+        "misp"
+      ],
+      "count": 3666,
+      "format": "misp-event",
+      "path": "misp/dd6313c2-f6f9-532f-bebd-2288db704e07.json",
+      "sha256": "6eb8386de179da042f0eed38b2cd37653f0295a7100a0c7b178d6ace9b8bb863",
+      "window": "7d"
+    },
+    {
+      "bytes": 943256,
+      "consumers": [
+        "misp"
+      ],
+      "count": 4062,
+      "format": "misp-event",
+      "path": "misp/f54de71b-d68d-564c-ac59-3b35167d6d44.json",
+      "sha256": "2b4de4b7a55dedc1f654850e75a3ab6865872a683f494342efbe3fa877ccf398",
+      "window": "7d"
+    },
+    {
+      "bytes": 2079140,
+      "consumers": [
+        "misp"
+      ],
+      "count": 29702,
+      "format": "misp-hashes",
+      "path": "misp/hashes.csv",
+      "sha256": "0a07321db228a0657ea5c30b3c27f3cc5b90fa79e00635a9f975ad58ba7d0954",
+      "window": null
+    },
+    {
+      "bytes": 2330,
+      "consumers": [
+        "misp"
+      ],
+      "count": 8,
+      "format": "misp-manifest",
+      "path": "misp/manifest.json",
+      "sha256": "a2663e831f9e0c13f04a2fb8da7ad46e1148f1f6c202058ccb8a1d65c9e944b7",
+      "window": null
+    },
+    {
+      "bytes": 43091,
+      "consumers": [
+        "social"
+      ],
+      "count": 1,
+      "format": "png",
+      "path": "og-github.png",
+      "sha256": "cdddf7cc4a6b95904f41246689eb4549200ffb494af42eaf8cef1831ddcdfdb9",
+      "window": null
+    },
+    {
+      "bytes": 42641,
+      "consumers": [
+        "social"
+      ],
+      "count": 1,
+      "format": "png",
+      "path": "og.png",
+      "sha256": "17e4fa4676e73a9a778528cfcf7d2585fa34ab83ff752a4d8cbca3c4e5cffae6",
+      "window": null
+    },
+    {
+      "bytes": 2985,
+      "consumers": [
+        "jsonschema"
+      ],
+      "count": 1,
+      "format": "json-schema",
+      "path": "schema/record.schema.json",
+      "sha256": "b667be5c0b9a7b5eacc2fb8b661ddc2977966a06d6620a58a68fdfdb46baae25",
+      "window": null
+    },
+    {
+      "bytes": 7481,
+      "consumers": [
+        "feeds.offseq.com"
+      ],
+      "count": 1,
+      "format": "json",
+      "path": "stats.json",
+      "sha256": "b1210977b7a8d87eba62a9dfabd611b238a71cdf71d5477deadeb86b52ec0aea",
+      "window": null
+    }
+  ],
+  "generated": "2026-12-12T02:54:05Z",
+  "license": {
+    "code": "MIT",
+    "data": "CC-BY-4.0"
+  },
+  "mirrors": [
+    "https://feeds.offseq.com/mirage-feed/",
+    "https://raw.githubusercontent.com/offseq/mirage-feed/data/"
+  ],
+  "name": "mirage-feed",
+  "policy": {
+    "delay_hours": 24,
+    "ipv6_prefix": 64,
+    "min_networks": 2,
+    "min_sensors": 3,
+    "min_sources": 2,
+    "ttl_days": 7
+  },
+  "publisher": "OffSeq",
+  "schema_version": "2.3",
+  "stats": {
+    "attack": [
+      {
+        "events": 767491,
+        "ips": 3892,
+        "name": "Brute Force",
+        "technique": "T1110"
+      },
+      {
+        "events": 34949,
+        "ips": 3244,
+        "name": "Exploit Public-Facing Application",
+        "technique": "T1190"
+      },
+      {
+        "events": 9510,
+        "ips": 1023,
+        "name": "Active Scanning",
+        "technique": "T1595"
+      },
+      {
+        "events": 5909,
+        "ips": 1018,
+        "name": "Network Service Discovery",
+        "technique": "T1046"
+      },
+      {
+        "events": 2560,
+        "ips": 561,
+        "name": "Vulnerability Scanning",
+        "technique": "T1595.002"
+      },
+      {
+        "events": 1705,
+        "ips": 396,
+        "name": "Email Collection",
+        "technique": "T1114"
+      },
+      {
+        "events": 209096,
+        "ips": 379,
+        "name": "VNC",
+        "technique": "T1021.005"
+      },
+      {
+        "events": 3898,
+        "ips": 308,
+        "name": "Valid Accounts",
+        "technique": "T1078"
+      },
+      {
+        "events": 213412,
+        "ips": 295,
+        "name": "Remote Desktop Protocol",
+        "technique": "T1021.001"
+      },
+      {
+        "events": 2787,
+        "ips": 273,
+        "name": "Credentials In Files",
+        "technique": "T1552.001"
+      },
+      {
+        "events": 136,
+        "ips": 260,
+        "name": "Exploitation of Remote Services",
+        "technique": "T1210"
+      },
+      {
+        "events": 997,
+        "ips": 203,
+        "name": "Unsecured Credentials",
+        "technique": "T1552"
+      },
+      {
+        "events": 3768,
+        "ips": 155,
+        "name": "Mail Protocols",
+        "technique": "T1071.003"
+      },
+      {
+        "events": 136,
+        "ips": 154,
+        "name": "Data Destruction",
+        "technique": "T1485"
+      },
+      {
+        "events": 0,
+        "ips": 147,
+        "name": "Data Encrypted for Impact",
+        "technique": "T1486"
+      },
+      {
+        "events": 20554,
+        "ips": 106,
+        "name": "Forced Authentication",
+        "technique": "T1187"
+      },
+      {
+        "events": 239,
+        "ips": 98,
+        "name": "Gather Victim Host Information",
+        "technique": "T1592"
+      },
+      {
+        "events": 599,
+        "ips": 91,
+        "name": "Command and Scripting Interpreter",
+        "technique": "T1059"
+      },
+      {
+        "events": 405,
+        "ips": 78,
+        "name": "Reflection Amplification",
+        "technique": "T1498.002"
+      },
+      {
+        "events": 5,
+        "ips": 72,
+        "name": "SMB/Windows Admin Shares",
+        "technique": "T1021.002"
+      },
+      {
+        "events": 109078,
+        "ips": 62,
+        "name": "Financial Theft",
+        "technique": "T1657"
+      },
+      {
+        "events": 483,
+        "ips": 51,
+        "name": "Remote System Discovery",
+        "technique": "T0846"
+      },
+      {
+        "events": 56,
+        "ips": 49,
+        "name": "Network Sniffing",
+        "technique": "T1040"
+      },
+      {
+        "events": 0,
+        "ips": 42,
+        "name": "Modify Parameter",
+        "technique": "T0836"
+      },
+      {
+        "events": 0,
+        "ips": 42,
+        "name": "Unauthorized Command Message",
+        "technique": "T0855"
+      },
+      {
+        "events": 72,
+        "ips": 30,
+        "name": "Remote System Information Discovery",
+        "technique": "T0888"
+      },
+      {
+        "events": 592,
+        "ips": 26,
+        "name": "Default Accounts",
+        "technique": "T1078.001"
+      },
+      {
+        "events": 111,
+        "ips": 26,
+        "name": "Phishing",
+        "technique": "T1566"
+      },
+      {
+        "events": 770,
+        "ips": 21,
+        "name": "Unix Shell",
+        "technique": "T1059.004"
+      },
+      {
+        "events": 5,
+        "ips": 13,
+        "name": "Email Addresses",
+        "technique": "T1589.002"
+      },
+      {
+        "events": 0,
+        "ips": 12,
+        "name": "Software",
+        "technique": "T1592.002"
+      },
+      {
+        "events": 343,
+        "ips": 11,
+        "name": "Point & Tag Identification",
+        "technique": "T0861"
+      },
+      {
+        "events": 1,
+        "ips": 10,
+        "name": "Server Software Component",
+        "technique": "T1505"
+      },
+      {
+        "events": 56,
+        "ips": 8,
+        "name": "Web Shell",
+        "technique": "T1505.003"
+      },
+      {
+        "events": 279,
+        "ips": 6,
+        "name": "Ingress Tool Transfer",
+        "technique": "T1105"
+      },
+      {
+        "events": 0,
+        "ips": 4,
+        "name": "Proxy",
+        "technique": "T1090"
+      },
+      {
+        "events": 0,
+        "ips": 3,
+        "name": "Protocol Tunneling",
+        "technique": "T1572"
+      },
+      {
+        "events": 0,
+        "ips": 1,
+        "name": "File and Directory Discovery",
+        "technique": "T1083"
+      },
+      {
+        "events": 0,
+        "ips": 1,
+        "name": "Account Discovery",
+        "technique": "T1087"
+      },
+      {
+        "events": 0,
+        "ips": 1,
+        "name": "SSH Authorized Keys",
+        "technique": "T1098.004"
+      }
+    ],
+    "countries": [
+      {
+        "country": "US",
+        "ips": 953
+      },
+      {
+        "country": "DE",
+        "ips": 452
+      },
+      {
+        "country": "CN",
+        "ips": 298
+      },
+      {
+        "country": "SG",
+        "ips": 230
+      },
+      {
+        "country": "IN",
+        "ips": 199
+      },
+      {
+        "country": "NL",
+        "ips": 158
+      },
+      {
+        "country": "FR",
+        "ips": 139
+      },
+      {
+        "country": "GB",
+        "ips": 116
+      },
+      {
+        "country": "TH",
+        "ips": 106
+      },
+      {
+        "country": "KR",
+        "ips": 105
+      },
+      {
+        "country": "TR",
+        "ips": 92
+      },
+      {
+        "country": "IT",
+        "ips": 90
+      },
+      {
+        "country": "VN",
+        "ips": 86
+      },
+      {
+        "country": "BE",
+        "ips": 82
+      },
+      {
+        "country": "TW",
+        "ips": 72
+      },
+      {
+        "country": "HK",
+        "ips": 67
+      },
+      {
+        "country": "ES",
+        "ips": 51
+      },
+      {
+        "country": "BR",
+        "ips": 43
+      },
+      {
+        "country": "CA",
+        "ips": 40
+      },
+      {
+        "country": "MY",
+        "ips": 40
+      }
+    ],
+    "observed": {
+      "asns": 1325,
+      "countries": 133,
+      "credential_pairs": 89183,
+      "cves": 11,
+      "events": 1035186,
+      "hashes": 0,
+      "ips": 11297,
+      "urls": 41
+    },
+    "published": {
+      "active_24h": 1343,
+      "anonymizers": 193,
+      "asns": 727,
+      "countries": 97,
+      "cves": 10,
+      "fingerprints": 200,
+      "hashes": 0,
+      "ips": 3805,
+      "ips_30d": 8816,
+      "scanners": 7864,
+      "urls": 7
+    },
+    "services": [
+      {
+        "ips": 2893,
+        "service": "http"
+      },
+      {
+        "ips": 585,
+        "service": "mssql"
+      },
+      {
+        "ips": 381,
+        "service": "vnc"
+      },
+      {
+        "ips": 295,
+        "service": "rdp"
+      },
+      {
+        "ips": 220,
+        "service": "mysql"
+      },
+      {
+        "ips": 202,
+        "service": "redis"
+      },
+      {
+        "ips": 196,
+        "service": "ftp"
+      },
+      {
+        "ips": 187,
+        "service": "postgres"
+      },
+      {
+        "ips": 161,
+        "service": "mongodb"
+      },
+      {
+        "ips": 160,
+        "service": "ssh"
+      },
+      {
+        "ips": 156,
+        "service": "smtp"
+      },
+      {
+        "ips": 139,
+        "service": "imap"
+      },
+      {
+        "ips": 118,
+        "service": "smb"
+      },
+      {
+        "ips": 92,
+        "service": "sip"
+      },
+      {
+        "ips": 90,
+        "service": "rsync"
+      },
+      {
+        "ips": 74,
+        "service": "pop3"
+      },
+      {
+        "ips": 53,
+        "service": "modbus"
+      },
+      {
+        "ips": 52,
+        "service": "mqtt"
+      },
+      {
+        "ips": 51,
+        "service": "memcached"
+      },
+      {
+        "ips": 47,
+        "service": "snmp"
+      },
+      {
+        "ips": 34,
+        "service": "ntp"
+      },
+      {
+        "ips": 34,
+        "service": "telnet"
+      },
+      {
+        "ips": 3,
+        "service": "tftp"
+      }
+    ]
+  },
+  "tlp": "TLP:CLEAR"
+}
