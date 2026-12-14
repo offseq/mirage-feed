@@ -20,21 +20,21 @@ in the formats your firewall, SIEM and threat-intel platform already read.
 
 | | Observed by Mirage, last 24 h | In the feed | Feed window |
 |---|---:|---:|---|
-| Source IPs active in the last 24 h | 10,358 | 1,203 | 24 h |
-| Source IPs | — | 3,676 | 7 days |
-| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 176 | 7 days |
-| IPv4 addresses (`ipv4-30d.txt`) | — | 8,808 | 30 days |
-| Networks (ASNs) | 1,191 | 733 | 7 days |
-| Countries | 117 | 100 | 7 days |
+| Source IPs active in the last 24 h | 14,521 | 1,425 | 24 h |
+| Source IPs | — | 3,568 | 7 days |
+| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 206 | 7 days |
+| IPv4 addresses (`ipv4-30d.txt`) | — | 8,833 | 30 days |
+| Networks (ASNs) | 1,607 | 745 | 7 days |
+| Countries | 144 | 101 | 7 days |
 | CVEs exploited (all CISA KEV) | 28 | 11 | 7 days |
-| Payload / download URLs | 50 | 8 | 7 days |
-| Malware hashes | 2 | 0 | 30 days |
+| Payload / download URLs | 41 | 8 | 7 days |
+| Malware hashes | 1 | 0 | 30 days |
 | Tooling fingerprints (JA4, HASSH) | — | 200 | 7 days |
-| Research scanners (excluded) | — | 8,004 | 7 days |
-| Credential pairs tried | 75,455 | top 100 passwords | 7 days |
-| Events | 966.46k events | — | — |
+| Research scanners (excluded) | — | 8,146 | 7 days |
+| Credential pairs tried | 114,963 | top 100 passwords | 7 days |
+| Events | 977.64k events | — | — |
 
-<sub>Snapshot 2026-12-13 02:50 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
+<sub>Snapshot 2026-12-14 02:53 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
 <!-- stats:end -->
 
 ## Quick start
