@@ -1,4 +1,4 @@
-import { APP_PATH, FONT_400, FONT_600 } from "./assets";
+import { APP_PATH, FONT_400, FONT_600, SEAL_DARK, SEAL_LIGHT } from "./assets";
 import { CSS } from "./style";
 
 export const SITE = "https://feeds.offseq.com";
@@ -6,6 +6,21 @@ export const BASE = `${SITE}/mirage-feed`;
 export const REPO_URL = "https://github.com/offseq/mirage-feed";
 export const MIRAGE = "https://mirage.offseq.com";
 export const ABUSE = "abuse@offseq.com";
+export const CERTIFICATION = "https://offseq.com/en/certification/";
+
+const sealImg = (cls: string, src: string): string =>
+  `<img class="${cls}" src="${src}" width="204" height="160" alt="BM Certification mark: ISO 27001 and ISO 27701 system certification" loading="lazy" decoding="async">`;
+
+// The certification body's mark rules: unaltered image, white file on dark backgrounds only, always beside the wordmark.
+const SEAL = `<aside class="seal" aria-label="Certification">
+${sealImg("l", SEAL_LIGHT)}${sealImg("d", SEAL_DARK)}
+<div>
+<p class="t">ISO/IEC 27001 &amp; 27701 certified</p>
+<p>SIA SEQ (OffSeq) is certified to ISO/IEC 27001:2022 and ISO/IEC 27701:2019 by BM Certification.</p>
+<p>Certificates MSC-27-1651 &middot; MSC-27-1651E &middot; valid to 13 Dec 2029</p>
+<p><a href="${CERTIFICATION}">View certificates<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a></p>
+</div>
+</aside>`;
 
 export type Placement = "hero" | "compare" | "ip-lookup" | "status";
 
@@ -108,6 +123,7 @@ ${p.body}
 <footer>
 <p>Data <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit &quot;OffSeq Mirage&quot; with a link to this site. Marked TLP:CLEAR. Provided as is, without warranty. You decide what to block.</p>
 <p><a href="https://offseq.com">offseq.com</a> &middot; <a href="${MIRAGE}">mirage.offseq.com</a> &middot; <a href="${REPO_URL}">github.com/offseq/mirage-feed</a> &middot; <a href="/privacy">privacy</a> &middot; <a href="/removal">removal</a> &middot; <a href="/.well-known/security.txt">security.txt</a> &middot; <a href="/feed.atom">atom</a></p>
+${SEAL}
 <div class="run"><span>OffSeq</span><span>${esc(p.day ?? "")}</span><span>MIRAGE-FEED(7)</span></div>
 </footer>
 </div>

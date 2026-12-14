@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderHome, technique } from "../src/home";
 import { parseAddr } from "../src/addr";
-import { APP_PATH, FONT_400, FONT_600 } from "../src/assets";
+import { APP_PATH, FONT_400, FONT_600, SEAL_DARK, SEAL_LIGHT } from "../src/assets";
 import { CSS } from "../src/style";
 import { call, fixture, rawServing, setup } from "./harness";
 
@@ -116,6 +116,21 @@ describe("pages", () => {
     const html = await (await call(env, "/privacy")).text();
     expect(html).toContain(`<link rel="preload" href="${FONT_600}" as="font"`);
     expect(html).toContain(`<script src="${APP_PATH}" defer>`);
+  });
+
+  it("shows the certification seal in the footer with both theme files", async () => {
+    const { env } = setup();
+    for (const path of [SEAL_LIGHT, SEAL_DARK]) {
+      const res = await call(env, path);
+      expect(res.headers.get("content-type")).toBe("image/png");
+      expect(res.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+    }
+    const footer = (await (await call(env, "/privacy")).text()).split("<footer>")[1];
+    expect(footer).toContain('<aside class="seal" aria-label="Certification">');
+    expect(footer).toContain(`src="${SEAL_LIGHT}"`);
+    expect(footer).toContain(`src="${SEAL_DARK}"`);
+    expect(footer).toContain("MSC-27-1651 &middot; MSC-27-1651E");
+    expect(footer).toContain('<a href="https://offseq.com/en/certification/">View certificates');
   });
 });
 
