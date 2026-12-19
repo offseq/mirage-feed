@@ -1,0 +1,437 @@
+{
+  "attack": [
+    {
+      "events": 1376193,
+      "ips": 3430,
+      "name": "Brute Force",
+      "technique": "T1110"
+    },
+    {
+      "events": 55409,
+      "ips": 2596,
+      "name": "Exploit Public-Facing Application",
+      "technique": "T1190"
+    },
+    {
+      "events": 16514,
+      "ips": 1061,
+      "name": "Active Scanning",
+      "technique": "T1595"
+    },
+    {
+      "events": 2351,
+      "ips": 802,
+      "name": "Network Service Discovery",
+      "technique": "T1046"
+    },
+    {
+      "events": 3324,
+      "ips": 594,
+      "name": "Vulnerability Scanning",
+      "technique": "T1595.002"
+    },
+    {
+      "events": 4414,
+      "ips": 511,
+      "name": "Email Collection",
+      "technique": "T1114"
+    },
+    {
+      "events": 239535,
+      "ips": 462,
+      "name": "Remote Desktop Protocol",
+      "technique": "T1021.001"
+    },
+    {
+      "events": 15690,
+      "ips": 385,
+      "name": "Valid Accounts",
+      "technique": "T1078"
+    },
+    {
+      "events": 673644,
+      "ips": 365,
+      "name": "VNC",
+      "technique": "T1021.005"
+    },
+    {
+      "events": 11295,
+      "ips": 300,
+      "name": "Credentials In Files",
+      "technique": "T1552.001"
+    },
+    {
+      "events": 177,
+      "ips": 236,
+      "name": "Exploitation of Remote Services",
+      "technique": "T1210"
+    },
+    {
+      "events": 15348,
+      "ips": 195,
+      "name": "Mail Protocols",
+      "technique": "T1071.003"
+    },
+    {
+      "events": 4180,
+      "ips": 185,
+      "name": "Unsecured Credentials",
+      "technique": "T1552"
+    },
+    {
+      "events": 140,
+      "ips": 152,
+      "name": "Data Destruction",
+      "technique": "T1485"
+    },
+    {
+      "events": 0,
+      "ips": 133,
+      "name": "Data Encrypted for Impact",
+      "technique": "T1486"
+    },
+    {
+      "events": 18292,
+      "ips": 103,
+      "name": "Forced Authentication",
+      "technique": "T1187"
+    },
+    {
+      "events": 475,
+      "ips": 92,
+      "name": "Reflection Amplification",
+      "technique": "T1498.002"
+    },
+    {
+      "events": 815,
+      "ips": 77,
+      "name": "Command and Scripting Interpreter",
+      "technique": "T1059"
+    },
+    {
+      "events": 118595,
+      "ips": 66,
+      "name": "Financial Theft",
+      "technique": "T1657"
+    },
+    {
+      "events": 182,
+      "ips": 59,
+      "name": "Remote System Discovery",
+      "technique": "T0846"
+    },
+    {
+      "events": 84,
+      "ips": 56,
+      "name": "Gather Victim Host Information",
+      "technique": "T1592"
+    },
+    {
+      "events": 65,
+      "ips": 48,
+      "name": "Network Sniffing",
+      "technique": "T1040"
+    },
+    {
+      "events": 0,
+      "ips": 46,
+      "name": "Modify Parameter",
+      "technique": "T0836"
+    },
+    {
+      "events": 0,
+      "ips": 46,
+      "name": "Unauthorized Command Message",
+      "technique": "T0855"
+    },
+    {
+      "events": 4,
+      "ips": 45,
+      "name": "SMB/Windows Admin Shares",
+      "technique": "T1021.002"
+    },
+    {
+      "events": 1120,
+      "ips": 35,
+      "name": "Unix Shell",
+      "technique": "T1059.004"
+    },
+    {
+      "events": 579,
+      "ips": 34,
+      "name": "Default Accounts",
+      "technique": "T1078.001"
+    },
+    {
+      "events": 215,
+      "ips": 33,
+      "name": "Phishing",
+      "technique": "T1566"
+    },
+    {
+      "events": 104,
+      "ips": 29,
+      "name": "Remote System Information Discovery",
+      "technique": "T0888"
+    },
+    {
+      "events": 15,
+      "ips": 23,
+      "name": "Point & Tag Identification",
+      "technique": "T0861"
+    },
+    {
+      "events": 9,
+      "ips": 14,
+      "name": "Email Addresses",
+      "technique": "T1589.002"
+    },
+    {
+      "events": 0,
+      "ips": 11,
+      "name": "Software",
+      "technique": "T1592.002"
+    },
+    {
+      "events": 454,
+      "ips": 9,
+      "name": "Ingress Tool Transfer",
+      "technique": "T1105"
+    },
+    {
+      "events": 82,
+      "ips": 6,
+      "name": "Web Shell",
+      "technique": "T1505.003"
+    },
+    {
+      "events": 1,
+      "ips": 5,
+      "name": "Server Software Component",
+      "technique": "T1505"
+    },
+    {
+      "events": 0,
+      "ips": 3,
+      "name": "Proxy",
+      "technique": "T1090"
+    },
+    {
+      "events": 0,
+      "ips": 3,
+      "name": "Protocol Tunneling",
+      "technique": "T1572"
+    },
+    {
+      "events": 0,
+      "ips": 2,
+      "name": "External Remote Services",
+      "technique": "T1133"
+    },
+    {
+      "events": 0,
+      "ips": 2,
+      "name": "Data from Cloud Storage",
+      "technique": "T1530"
+    }
+  ],
+  "countries": [
+    {
+      "country": "US",
+      "ips": 889
+    },
+    {
+      "country": "DE",
+      "ips": 382
+    },
+    {
+      "country": "CN",
+      "ips": 283
+    },
+    {
+      "country": "SG",
+      "ips": 237
+    },
+    {
+      "country": "NL",
+      "ips": 199
+    },
+    {
+      "country": "GB",
+      "ips": 126
+    },
+    {
+      "country": "BE",
+      "ips": 102
+    },
+    {
+      "country": "FR",
+      "ips": 89
+    },
+    {
+      "country": "KR",
+      "ips": 88
+    },
+    {
+      "country": "IN",
+      "ips": 72
+    },
+    {
+      "country": "HK",
+      "ips": 68
+    },
+    {
+      "country": "TW",
+      "ips": 68
+    },
+    {
+      "country": "VN",
+      "ips": 66
+    },
+    {
+      "country": "AR",
+      "ips": 57
+    },
+    {
+      "country": "BR",
+      "ips": 50
+    },
+    {
+      "country": "CA",
+      "ips": 48
+    },
+    {
+      "country": "ES",
+      "ips": 48
+    },
+    {
+      "country": "RO",
+      "ips": 45
+    },
+    {
+      "country": "RU",
+      "ips": 39
+    },
+    {
+      "country": "BG",
+      "ips": 38
+    }
+  ],
+  "observed": {
+    "asns": 1788,
+    "countries": 161,
+    "credential_pairs": 119904,
+    "cves": 30,
+    "events": 1806281,
+    "hashes": 1,
+    "ips": 16793,
+    "urls": 44
+  },
+  "published": {
+    "active_24h": 1550,
+    "anonymizers": 265,
+    "asns": 726,
+    "countries": 97,
+    "cves": 16,
+    "fingerprints": 200,
+    "hashes": 1,
+    "ips": 3379,
+    "ips_30d": 9626,
+    "scanners": 9208,
+    "urls": 8
+  },
+  "services": [
+    {
+      "ips": 2680,
+      "service": "http"
+    },
+    {
+      "ips": 463,
+      "service": "rdp"
+    },
+    {
+      "ips": 377,
+      "service": "vnc"
+    },
+    {
+      "ips": 333,
+      "service": "mssql"
+    },
+    {
+      "ips": 271,
+      "service": "mysql"
+    },
+    {
+      "ips": 252,
+      "service": "ftp"
+    },
+    {
+      "ips": 248,
+      "service": "redis"
+    },
+    {
+      "ips": 208,
+      "service": "smtp"
+    },
+    {
+      "ips": 201,
+      "service": "postgres"
+    },
+    {
+      "ips": 192,
+      "service": "ssh"
+    },
+    {
+      "ips": 190,
+      "service": "imap"
+    },
+    {
+      "ips": 183,
+      "service": "mongodb"
+    },
+    {
+      "ips": 129,
+      "service": "smb"
+    },
+    {
+      "ips": 100,
+      "service": "rsync"
+    },
+    {
+      "ips": 100,
+      "service": "sip"
+    },
+    {
+      "ips": 94,
+      "service": "pop3"
+    },
+    {
+      "ips": 75,
+      "service": "mqtt"
+    },
+    {
+      "ips": 70,
+      "service": "modbus"
+    },
+    {
+      "ips": 68,
+      "service": "memcached"
+    },
+    {
+      "ips": 51,
+      "service": "telnet"
+    },
+    {
+      "ips": 42,
+      "service": "snmp"
+    },
+    {
+      "ips": 33,
+      "service": "ntp"
+    },
+    {
+      "ips": 2,
+      "service": "tftp"
+    }
+  ]
+}
