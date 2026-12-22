@@ -44,12 +44,13 @@ jobs:
         run: |
           run=true
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
-            backend=$(curl -fsS --retry 3 -m 20 https://mirage.offseq.com/api/health | jq -r '.feed.day // empty') || backend=
-            live=$(curl -fsS --retry 3 -m 20 https://feeds.offseq.com/mirage-feed/feed.json | jq -r '.day // empty') || live=
-            # Either side unreadable runs the full build, whose own checks decide.
-            if [ -n "$backend" ] && [ -n "$live" ] && [[ ! "$backend" > "$live" ]]; then
+            backend=$(curl -fsS --retry 3 -m 20 https://mirage.offseq.com/api/health | jq -r '.feed | "\(.day // "") \(.generated // "")"') || backend=
+            live=$(curl -fsS --retry 3 -m 20 https://feeds.offseq.com/mirage-feed/feed.json | jq -r '"\(.day // "") \(.generated // "")"') || live=
+            # Either side unreadable runs the full build, whose own checks decide. "day generated" orders by day, then
+            # generated: a removal rewrite of the published day is newer.
+            if [ -n "${backend%% *}" ] && [ -n "${live%% *}" ] && [[ ! "$backend" > "$live" ]]; then
               run=false
-              echo "::notice::backend day $backend is already published"
+              echo "::notice::backend snapshot $backend is already published"
             fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"

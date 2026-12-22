@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Check a Mirage feed mirror end to end: signature, SHA-256 of every file but the /ip lookup shards, freshness and
 # list format. Needs curl, minisign and sha256sum or shasum; runs nft -c as root.
-# Usage: scripts/check-feed.sh [base URL of any mirror]
+# Usage: [MAX_AGE_H=36] scripts/check-feed.sh [base URL of any mirror]; MAX_AGE_H=0 skips the freshness check.
 set -euo pipefail
 base=${1:-https://feeds.offseq.com/mirage-feed} && base=${base%/}
 key=RWQeu/vC+HeSo+5whq+ViPiKFUe35GOuuVll6WA6QKlFNirw7IzweToA
-max_age=$((36 * 3600))
+max_age=$((${MAX_AGE_H:-36} * 3600))
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 cd "$dir"
@@ -33,7 +33,7 @@ grep -q "^  \"generated\": \"$gen\",\$" feed.json || fail "feed.json is not the 
 [ -z "$build" ] || grep -q "^  \"build\": \"$build\",\$" feed.json || fail "feed.json is not the build the signature names"
 ts=$(date -u -d "$gen" +%s 2> /dev/null || date -u -j -f %Y-%m-%dT%H:%M:%SZ "$gen" +%s)
 age=$(($(date +%s) - ts))
-((age < max_age)) || fail "feed is $((age / 3600)) h old"
+((max_age == 0 || age < max_age)) || fail "feed is $((age / 3600)) h old"
 
 for f in latest/ipv4-*.txt latest/ipv6-7d.txt latest/anonymizers-7d.txt; do
   [[ -f $f && $f != *cidr32* ]] || continue

@@ -14,7 +14,7 @@ vi.mock("cloudflare:email", () => ({
 }));
 
 const NOW = Date.parse("2026-11-01T06:00:00Z");
-const health = (day: unknown) => Response.json({ ok: true, degraded: false, stale: [], feed: { day, age_s: 60 } });
+const health = (day: unknown, generated?: string) => Response.json({ ok: true, degraded: false, stale: [], feed: { day, generated, age_s: 60 } });
 
 function github(
   opts: { health?: () => Response; runs?: unknown[]; runsStatus?: number; dispatchStatus?: number; expires?: string } = {},
@@ -83,11 +83,29 @@ describe("publish dispatch", () => {
   it.each([
     ["in progress", { status: "in_progress", created_at: "2026-11-01T02:00:00Z" }],
     ["queued", { status: "queued", created_at: "2026-11-01T02:00:00Z" }],
-    ["recent", { status: "completed", created_at: "2026-11-01T05:20:00Z" }],
+    ["a recent dispatch", { status: "completed", event: "workflow_dispatch", created_at: "2026-11-01T05:20:00Z" }],
   ])("skips when a run is %s", async (_, run) => {
     const { dispatched } = github({ runs: [run] });
     await dispatchPublish(env().env, NOW);
     expect(dispatched()).toEqual([]);
+  });
+
+  it("is not held back by a recent scheduled run, which skipped a day not yet built", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { dispatched } = github({ runs: [{ status: "completed", event: "schedule", created_at: "2026-11-01T05:40:00Z" }] });
+    await dispatchPublish(env().env, NOW);
+    expect(dispatched()).toHaveLength(1);
+  });
+
+  it.each([
+    ["newer", "2026-11-01T05:00:00Z", 1],
+    ["equal", "2026-10-31T03:05:00Z", 0],
+    ["missing", undefined, 0],
+  ])("on the published day, dispatches only when generated is newer (%s)", async (_, generated, n) => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { dispatched } = github({ health: () => health("2026-10-31", generated) });
+    await dispatchPublish(env().env, NOW);
+    expect(dispatched()).toHaveLength(n);
   });
 
   it("reports a missing token without calling GitHub", async () => {

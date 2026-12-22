@@ -21,4 +21,18 @@ jobs:
         run: |
           sudo apt-get update -o Acquire::Retries=5 -qq
           sudo apt-get install -o Acquire::Retries=5 -y -qq --no-install-recommends minisign nftables
+      # Freshness is the backend's lead over the live feed; the site Worker alerts on age.
+      - name: Compare the live day with the backend
+        run: |
+          health=$(curl -fsS --retry 3 -m 20 https://mirage.offseq.com/api/health) || { echo "::notice::backend health unreadable"; exit 0; }
+          live=$(curl -fsS --retry 3 -m 20 https://feeds.offseq.com/mirage-feed/feed.json | jq -r .day)
+          day=$(jq -r '.feed.day // ""' <<< "$health")
+          age=$(jq -r '.feed.age_s // 0 | floor' <<< "$health")
+          [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$live" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::unreadable day: backend '$day', live '$live'"; exit 1; }
+          if [[ "$day" > "$live" ]] && ((age > 7200)); then
+            echo "::error::backend built $day $((age / 3600)) h ago; the live feed is still $live"
+            exit 1
+          fi
       - run: scripts/check-feed.sh https://feeds.offseq.com/mirage-feed
+        env:
+          MAX_AGE_H: 0

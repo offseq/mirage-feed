@@ -25,11 +25,21 @@ describe("staleness alert", () => {
   });
 
   it("mails in the first stale hour, then only at the repeat hours", () => {
-    expect(staleAlert(pub, healthy, at(ALERT_AFTER_H), repo)?.subject).toBe(`Mirage Feed is stale (${ALERT_AFTER_H} h)`);
-    expect(staleAlert(pub, healthy, at(ALERT_AFTER_H + 1), repo)).toBeNull();
+    const first = staleAlert(pub, healthy, at(ALERT_AFTER_H), repo);
+    expect(first?.subject).toBe(`Mirage Feed is stale (${ALERT_AFTER_H} h)`);
+    expect(first?.episodes).toEqual([`stale ${built}`]);
+    expect(staleAlert(pub, healthy, at(ALERT_AFTER_H + 1), repo, {}, first?.episodes ?? [])).toBeNull();
     const alert = staleAlert(pub, healthy, Date.parse("2026-10-26T07:00:00Z"), repo);
     expect(alert?.subject).toBe("Mirage Feed is stale (51 h)");
     expect(alert?.body).toContain("https://github.com/offseq/mirage-feed/actions/workflows/publish.yml");
+  });
+
+  it("mails a missed onset in the next hour the cron runs", () => {
+    expect(staleAlert(pub, healthy, at(ALERT_AFTER_H + 2), repo)?.subject).toBe(`Mirage Feed is stale (${ALERT_AFTER_H + 2} h)`);
+  });
+
+  it("waits for the repeat hours when the sent episodes are unknown", () => {
+    expect(staleAlert(pub, healthy, at(ALERT_AFTER_H), repo, {}, null)).toBeNull();
   });
 
   it("alerts at the repeat hours when the pointer is unreadable", () => {
@@ -66,10 +76,31 @@ describe("staleness alert", () => {
       feed: { ...healthy.feed, refused: { day: "2026-10-23", why: "ips 400 < half of 1000", since: since(h) } },
     });
     expect(staleAlert(pub, refused(5.5), now, repo)).toBeNull();
-    expect(staleAlert(pub, refused(6.5), now, repo)?.body).toContain("backend refused the 2026-10-23 build (6 h): ips 400 < half of 1000");
-    expect(staleAlert(pub, refused(7.5), now, repo)).toBeNull();
+    const first = staleAlert(pub, refused(6.5), now, repo);
+    expect(first?.body).toContain("backend refused the 2026-10-23 build (6 h): ips 400 < half of 1000");
+    expect(first?.subject).toBe("Mirage Feed needs attention: feed_refused");
+    expect(staleAlert(pub, refused(6.5), now, repo, {}, first?.episodes ?? [])).toBeNull();
     const failing = { ...healthy, degraded: true, stale: ["feed_failing"], feed: { ...healthy.feed, failing: { error: "TimeoutError", since: since(1.2) } } };
     expect(staleAlert(pub, failing, now, repo)?.body).toContain("backend feed tick failing (1 h): TimeoutError");
+  });
+
+  it("names what a backend build waits on once it has waited an hour", () => {
+    const now = Date.parse("2026-10-24T04:00:00Z");
+    const waiting = (h: number) => ({
+      ...healthy,
+      degraded: h >= 1,
+      stale: h >= 1 ? ["feed_waiting", "honeypot_flow"] : [],
+      feed: { ...healthy.feed, waiting: { day: "2026-10-23", on: "upstream", synced: "2026-10-22", since: (now - h * 3_600_000) / 1000 } },
+    });
+    expect(staleAlert(pub, waiting(0.5), now, repo)).toBeNull();
+    const alert = staleAlert(pub, waiting(1.2), now, repo);
+    expect(alert?.subject).toBe("Mirage Feed needs attention: feed_waiting, honeypot_flow");
+    expect(alert?.body).toContain("backend build of 2026-10-23 waits on the upstream (synced through 2026-10-22, 1 h)");
+  });
+
+  it("keeps only plain labels in the subject", () => {
+    const odd = { ...healthy, degraded: true, stale: ["sync_tick", "x\r\nBcc: a@b", 5, "A"] };
+    expect(staleAlert(pub, odd, Date.parse("2026-10-24T19:00:00Z"), repo)?.subject).toBe("Mirage Feed needs attention: sync_tick");
   });
 
   it("reports a dispatch problem at the repeat hours while the feed is fresh", () => {
@@ -115,6 +146,31 @@ describe("scheduled freshness check", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0].to).toBe("ops@example.org");
     expect(sent[0].raw).toContain("Subject: Mirage Feed is stale\r\n");
+  });
+
+  it("mails an onset once, recording it in R2", async () => {
+    const { sent, ALERT } = mailer();
+    const { env, r2 } = setup({ ALERT });
+    r2.put("_meta/published.json", JSON.stringify({ generated: "2026-10-23T03:05:00Z" }));
+    await checkFreshness(env, Date.parse("2026-10-24T10:00:00Z"));
+    await checkFreshness(env, Date.parse("2026-10-24T11:00:00Z"));
+    expect(sent).toHaveLength(1);
+    expect(await (await r2.get("_meta/alert.json"))?.json()).toEqual({ episodes: ["stale 2026-10-23T03:05:00Z"], sent: "2026-10-24T10:00:00.000Z" });
+  });
+
+  it("keeps earlier episodes in the marker so a running one is not mailed again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { sent, ALERT } = mailer();
+    const { env, r2 } = setup({ ALERT });
+    r2.put("_meta/published.json", JSON.stringify({ generated: "2026-10-23T03:05:00Z" }));
+    r2.put("_meta/alert.json", JSON.stringify({ episodes: ["refused 1"] }));
+    vi.stubGlobal("fetch", async () => new Response("down", { status: 503 }));
+    await checkFreshness(env, Date.parse("2026-10-24T10:00:00Z"));
+    expect(sent).toHaveLength(1);
+    expect(((await (await r2.get("_meta/alert.json"))?.json()) as { episodes: string[] }).episodes).toEqual([
+      "stale 2026-10-23T03:05:00Z",
+      "refused 1",
+    ]);
   });
 
   it("logs a stale feed it cannot mail about", async () => {
