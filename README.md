@@ -28,13 +28,13 @@ in the formats your firewall, SIEM and threat-intel platform already read.
 | Countries | 164 | 93 | 7 days |
 | CVEs exploited (all CISA KEV) | 21 | 21 | 7 days |
 | Payload / download URLs | 42 | 14 | 7 days |
-| Malware hashes | 1 | 1 | 30 days |
+| Malware hashes | 1 | 1 | 7 days |
 | Tooling fingerprints (JA4, HASSH) | — | 200 | 7 days |
 | Research scanners (excluded) | — | 9,291 | 7 days |
 | Credential pairs tried | 134,883 | top 100 passwords | 7 days |
 | Events | 2.32M events | — | — |
 
-<sub>Snapshot 2026-12-23 02:50 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
+<sub>Snapshot 2026-12-23 08:26 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
 <!-- stats:end -->
 
 ## Quick start
