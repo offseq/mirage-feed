@@ -227,8 +227,9 @@ cscli decisions import -i mirage.txt --format values --duration 48h --scope ip -
       `<p>Suricata IP reputation: <code>latest/suricata/categories.txt</code> and <code>latest/suricata/mirage-iprep.list</code>.</p>` +
         pre(`alert ip any any -> $HOME_NET any (msg:"Mirage feed: known attacker"; iprep:src,MirageAttacker,>,0; threshold:type limit,track by_src,count 1,seconds 3600; classtype:misc-attack; sid:1900001; rev:2;)`, "Suricata rule") +
         `<p>Scores are confidence × 1.27, so <code>&gt;,80</code> keeps only confidence 64 and up.</p>` +
-        `<p>Zeek Intel framework, with <code>latest/zeek/mirage.intel</code> saved locally:</p>` +
-        pre(`redef Intel::read_files += { "/opt/mirage/mirage.intel" };`, "Zeek configuration"),
+        `<p>Zeek Intel framework, with <code>latest/zeek/mirage.intel</code> saved locally (Zeek matches expired entries until it restarts; the package removes them):</p>` +
+        pre(`@load policy/frameworks/intel/seen
+redef Intel::read_files += { "/opt/mirage/mirage.intel" };`, "Zeek configuration"),
     ),
     recipe(
       "MISP, OpenCTI, Sentinel, Defender, Splunk",

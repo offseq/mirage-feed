@@ -5,6 +5,13 @@ exist stay stable within a major version; additions bump the minor version.
 
 ## 2.3
 
+Fixed on 2026-12-23:
+
+- MISP: rebuilding a day sends attributes the earlier build of that day listed and the new one does not as deleted.
+  They used to vanish from the event, which leaves them active in a MISP instance that had already fetched it.
+- `latest/hashes-sha256-30d.txt` is labelled with the 7 days it covers. Path and content are unchanged.
+- The by-hand Zeek recipe loads `policy/frameworks/intel/seen`; without it nothing was compared with the feed.
+
 Added on 2026-12-09:
 
 - `latest/ip-pages.txt`: the addresses whose lookup pages on feeds.offseq.com search engines may index, sorted like

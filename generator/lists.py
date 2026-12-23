@@ -71,7 +71,7 @@ def render(s: Snapshot, prev: Path | None = None) -> list[Artifact]:
         _txt("anonymizers-7d.txt", [r["ip"] for r in s.anonymizers()], "7d", ("siem", "enrichment")),
         _txt("urls-7d.txt", _values(s.lists["urls"], "url"), "7d", ("proxy", "edl", "siem")),
         _txt("domains-7d.txt", _values(s.lists["domains"], "domain"), "7d", ("dns-rpz", "edl", "siem")),
-        _txt("hashes-sha256-30d.txt", _values(s.lists["hashes"], "sha256"), "30d", ("edr", "siem")),
+        _txt("hashes-sha256-30d.txt", _values(s.lists["hashes"], "sha256"), "7d", ("edr", "siem")),
         _txt("user-agents-7d.txt", _values(s.lists["user_agents"], "value"), "7d", ("hunting",)),
         _txt("paths-7d.txt", _values(s.lists["paths"], "value"), "7d", ("hunting",)),
         _txt("passwords-top100.txt", _top_passwords(s), None, ("password-policy",)),

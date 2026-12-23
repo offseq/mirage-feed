@@ -75,6 +75,16 @@ def event(s: Snapshot) -> tuple[str, dict]:
     return event_uuid, body
 
 
+def _withdrawn(path: Path, today: dict) -> None:
+    """A same-day rebuild sends what the earlier build listed and this one does not as deleted."""
+    ev = today["Event"]
+    listed = {a["uuid"] for a in ev["Attribute"]}
+    for a in json.loads(path.read_text(encoding="utf-8"))["Event"].get("Attribute", []):
+        if a["uuid"] not in listed:
+            stamp = a["timestamp"] if a.get("deleted") else ev["timestamp"]
+            ev["Attribute"].append({**a, "deleted": True, "to_ids": False, "timestamp": stamp})
+
+
 def _carried(prev: Path | None, s: Snapshot, allow: Allowlist) -> dict[str, dict]:
     """Earlier events; IPs no longer listed, allowlisted or anonymizers and values now benign are marked deleted."""
     manifest = prev / "misp" / "manifest.json" if prev else None
@@ -115,6 +125,8 @@ def _carried(prev: Path | None, s: Snapshot, allow: Allowlist) -> dict[str, dict
 
 def render(s: Snapshot, prev: Path | None = None, allow: Allowlist | None = None) -> list[Artifact]:
     today_uuid, today = event(s)
+    if prev and (earlier := prev / "misp" / f"{today_uuid}.json").is_file():
+        _withdrawn(earlier, today)
     events = _carried(prev, s, allow or Allowlist(DEFAULT_ALLOWLIST))
     events[today_uuid] = today
     manifest, hashes, out = {}, [], []

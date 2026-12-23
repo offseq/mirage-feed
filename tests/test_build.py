@@ -280,6 +280,24 @@ def test_misp_feed(out):
     assert sorted(hashes) == sorted(expected)
 
 
+def test_misp_same_day_rebuild_withdraws_a_removed_address(tmp_path, snapshot_raw):
+    def misp_event(name, prev, **changes):
+        path = tmp_path / "snap.json"
+        path.write_text(json.dumps({**snapshot_raw, **changes}))
+        build.build(path, tmp_path / name, prev, ALLOWLIST)
+        (file,) = (p for p in (tmp_path / name / "misp").glob("*-*.json"))
+        return json.loads(file.read_text())["Event"]
+
+    before = misp_event("a", None)
+    ips = [r for r in snapshot_raw["ips"] if r["ip"] != "203.0.113.2"]
+    after = misp_event("b", tmp_path / "a", ips=ips)
+    uuid = next(a["uuid"] for a in before["Attribute"] if a["value"] == "203.0.113.2")
+    assert [(a["uuid"], a["deleted"], a["to_ids"]) for a in after["Attribute"] if a["value"] == "203.0.113.2"] == [
+        (uuid, True, False)
+    ]
+    assert not any(a.get("deleted") for a in misp_event("c", tmp_path / "b")["Attribute"])
+
+
 def test_misp_keeps_week_and_prunes_ips(tmp_path, snapshot_raw):
     prev = None
     for day in range(1, 12):
@@ -302,7 +320,8 @@ def test_misp_keeps_week_and_prunes_ips(tmp_path, snapshot_raw):
             continue
         assert [(a["deleted"], a["to_ids"], a["timestamp"]) for a in gone] == [(True, False, stamp)]
         assert ev["timestamp"] == meta["timestamp"] == stamp
-        assert all(a["timestamp"] != stamp for a in ev["Attribute"] if a["value"] != "203.0.113.2")
+        others = [a for a in ev["Attribute"] if a["value"] != "203.0.113.2"]
+        assert all(a["timestamp"] != stamp for a in others)
     assert "203.0.113.2" not in {a["value"] for attrs in check._misp_ips(prev).values() for a in attrs}
     assert hashlib.md5(b"203.0.113.2").hexdigest() not in (prev / "misp/hashes.csv").read_text()
     assert check.check_ips(prev, Allowlist(ALLOWLIST), Allowlist(CANARY)) == []
@@ -472,7 +491,7 @@ def test_readme_labels_windows(snapshot_raw):
     assert "| | Observed by Mirage, last 24 h | In the feed | Feed window |" in block
     assert "| Events | 1.47M events | — | — |" in block and "Session transcripts" not in block
     assert "| Source IPs active in the last 24 h | 8,715 | 13 | 24 h |" in block
-    assert "| Source IPs | — | 62 | 7 days |" in block and "| Malware hashes | 12 | 3 | 30 days |" in block
+    assert "| Source IPs | — | 62 | 7 days |" in block and "| Malware hashes | 12 | 3 | 7 days |" in block
     assert "| IPv4 addresses (`ipv4-30d.txt`) | — | 67 | 30 days |" in block
     assert "| Tooling fingerprints (JA4, HASSH) | — | 3 | 7 days |" in block
     assert "| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 3 | 7 days |" in block
