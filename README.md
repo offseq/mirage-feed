@@ -20,21 +20,21 @@ in the formats your firewall, SIEM and threat-intel platform already read.
 
 | | Observed by Mirage, last 24 h | In the feed | Feed window |
 |---|---:|---:|---|
-| Source IPs active in the last 24 h | 18,927 | 1,676 | 24 h |
-| Source IPs | — | 3,698 | 7 days |
-| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 106 | 7 days |
-| IPv4 addresses (`ipv4-30d.txt`) | — | 10,245 | 30 days |
-| Networks (ASNs) | 1,840 | 725 | 7 days |
-| Countries | 160 | 96 | 7 days |
-| CVEs exploited (all CISA KEV) | 19 | 19 | 7 days |
-| Payload / download URLs | 51 | 13 | 7 days |
+| Source IPs active in the last 24 h | 22,150 | 1,897 | 24 h |
+| Source IPs | — | 3,824 | 7 days |
+| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 88 | 7 days |
+| IPv4 addresses (`ipv4-30d.txt`) | — | 10,305 | 30 days |
+| Networks (ASNs) | 2,103 | 726 | 7 days |
+| Countries | 164 | 93 | 7 days |
+| CVEs exploited (all CISA KEV) | 21 | 21 | 7 days |
+| Payload / download URLs | 42 | 14 | 7 days |
 | Malware hashes | 1 | 1 | 30 days |
 | Tooling fingerprints (JA4, HASSH) | — | 200 | 7 days |
-| Research scanners (excluded) | — | 9,312 | 7 days |
-| Credential pairs tried | 111,457 | top 100 passwords | 7 days |
-| Events | 2.04M events | — | — |
+| Research scanners (excluded) | — | 9,291 | 7 days |
+| Credential pairs tried | 134,883 | top 100 passwords | 7 days |
+| Events | 2.32M events | — | — |
 
-<sub>Snapshot 2026-12-22 20:07 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
+<sub>Snapshot 2026-12-23 02:50 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
 <!-- stats:end -->
 
 ## Quick start
