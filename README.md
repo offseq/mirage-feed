@@ -20,21 +20,21 @@ in the formats your firewall, SIEM and threat-intel platform already read.
 
 | | Observed by Mirage, last 24 h | In the feed | Feed window |
 |---|---:|---:|---|
-| Source IPs active in the last 24 h | 22,150 | 1,898 | 24 h |
-| Source IPs | — | 3,825 | 7 days |
-| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 88 | 7 days |
-| IPv4 addresses (`ipv4-30d.txt`) | — | 10,306 | 30 days |
-| Networks (ASNs) | 2,102 | 726 | 7 days |
-| Countries | 162 | 93 | 7 days |
+| Source IPs active in the last 24 h | 32,750 | 2,470 | 24 h |
+| Source IPs | — | 4,162 | 7 days |
+| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 83 | 7 days |
+| IPv4 addresses (`ipv4-30d.txt`) | — | 10,554 | 30 days |
+| Networks (ASNs) | 2,694 | 785 | 7 days |
+| Countries | 166 | 97 | 7 days |
 | CVEs exploited (all CISA KEV) | 22 | 22 | 7 days |
-| Payload / download URLs | 42 | 14 | 7 days |
-| Malware hashes | 1 | 1 | 7 days |
+| Payload / download URLs | 65 | 17 | 7 days |
+| Malware hashes | 2 | 2 | 7 days |
 | Tooling fingerprints (JA4, HASSH) | — | 200 | 7 days |
-| Research scanners (excluded) | — | 9,291 | 7 days |
-| Credential pairs tried | 134,883 | top 100 passwords | 7 days |
-| Events | 2.32M events | — | — |
+| Research scanners (excluded) | — | 9,587 | 7 days |
+| Credential pairs tried | 123,814 | top 100 passwords | 7 days |
+| Events | 1.91M events | — | — |
 
-<sub>Snapshot 2026-12-23 13:28 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
+<sub>Snapshot 2026-12-24 02:50 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
 <!-- stats:end -->
 
 ## Quick start
