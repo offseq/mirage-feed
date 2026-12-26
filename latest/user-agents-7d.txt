@@ -1,0 +1,19 @@
+Geziyor 1.0
+Hello, World
+Jetpack by WordPress.com
+Jetpack by WordPress.com (Jetpack 12.5; WordPress 6.3)
+Jetpack by WordPress.com (Jetpack 12.5; WordPress 6.4)
+Jetpack by WordPress.com (Jetpack 13.0; WordPress 6.2)
+Jetpack by WordPress.com (Jetpack 13.0; WordPress 6.3)
+Jetpack/12.0; WordPress/6.4
+Jetpack/12.1; WordPress/6.4
+Mozilla/5.0 (X11; Linux x86_64) W10Audit/1.0
+Mozilla/5.0 (compatible; nmap-http-info)
+Mozilla/5.0 zgrab/0.x
+NTRIP zgrab2/ntrip
+PAN GlobalProtect/5.2.0-19 (Windows)
+Python/3.13 aiohttp/3.14.5
+git/2.47.3
+nerva/1.0
+r00ts3c-owned-you
+zgrab2/sip
