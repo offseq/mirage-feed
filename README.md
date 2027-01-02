@@ -20,21 +20,21 @@ in the formats your firewall, SIEM and threat-intel platform already read.
 
 | | Observed by Mirage, last 24 h | In the feed | Feed window |
 |---|---:|---:|---|
-| Source IPs active in the last 24 h | 23,331 | 2,918 | 24 h |
-| Source IPs | — | 5,177 | 7 days |
-| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 125 | 7 days |
-| IPv4 addresses (`ipv4-30d.txt`) | — | 13,518 | 30 days |
-| Networks (ASNs) | 2,229 | 1,072 | 7 days |
-| Countries | 167 | 112 | 7 days |
-| CVEs exploited (all CISA KEV) | 19 | 17 | 7 days |
-| Payload / download URLs | 87 | 54 | 7 days |
-| Malware hashes | 10 | 12 | 7 days |
+| Source IPs active in the last 24 h | 23,270 | 3,176 | 24 h |
+| Source IPs | — | 5,339 | 7 days |
+| VPN / Tor exits (only in `anonymizers-7d.txt`) | — | 158 | 7 days |
+| IPv4 addresses (`ipv4-30d.txt`) | — | 14,085 | 30 days |
+| Networks (ASNs) | 2,306 | 1,091 | 7 days |
+| Countries | 169 | 115 | 7 days |
+| CVEs exploited (all CISA KEV) | 18 | 16 | 7 days |
+| Payload / download URLs | 140 | 60 | 7 days |
+| Malware hashes | 17 | 14 | 7 days |
 | Tooling fingerprints (JA4, HASSH) | — | 200 | 7 days |
-| Research scanners (excluded) | — | 9,478 | 7 days |
-| Credential pairs tried | 64,071 | top 100 passwords | 7 days |
-| Events | 1.82M events | — | — |
+| Research scanners (excluded) | — | 9,546 | 7 days |
+| Credential pairs tried | 69,632 | top 100 passwords | 7 days |
+| Events | 1.62M events | — | — |
 
-<sub>Snapshot 2027-01-01 02:48 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
+<sub>Snapshot 2027-01-02 02:56 UTC · the observed column counts everything the fleet saw in the 24 h before the snapshot (CVEs: 7 days); the feed column counts what passed the listing rules over the window shown · entries are published 24 h after first sighting · <a href="#how-an-ip-gets-listed">methodology</a></sub>
 <!-- stats:end -->
 
 ## Quick start
